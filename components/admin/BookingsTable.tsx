@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import { AlertTriangle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -49,12 +51,29 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
   const filtered =
     filter === "ALL" ? bookings : bookings.filter((b) => b.status === filter)
 
+  const confirmedBookings = bookings.filter((b) => b.status === "CONFIRMED")
+  
+  function checkOverlap(booking: BookingWithInvoices) {
+    if (booking.status !== "PENDING") return false
+    return confirmedBookings.some((cb) => {
+      return booking.checkIn < cb.checkOut && booking.checkOut > cb.checkIn
+    })
+  }
+
   async function updateStatus(id: string, status: string) {
-    await fetch(`/api/bookings/${id}`, {
+    const res = await fetch(`/api/bookings/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     })
+    
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      toast.error(data.error || "Fehler beim Aktualisieren des Status")
+      return
+    }
+    
+    toast.success("Status aktualisiert")
     router.refresh()
   }
 
@@ -110,9 +129,16 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
                 <TableCell>{b.guests}</TableCell>
                 <TableCell>CHF {b.totalPrice.toFixed(2)}</TableCell>
                 <TableCell>
-                  <Badge variant={statusVariants[b.status]}>
-                    {statusLabels[b.status]}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={statusVariants[b.status]}>
+                      {statusLabels[b.status]}
+                    </Badge>
+                    {checkOverlap(b) && (
+                      <span className="text-amber-500" title="Überschneidung mit bestätigter Buchung">
+                        <AlertTriangle className="h-4 w-4" />
+                      </span>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-2">
@@ -126,6 +152,7 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
                     {b.status === "PENDING" && (
                       <Button
                         size="sm"
+                        disabled={checkOverlap(b)}
                         onClick={() => updateStatus(b.id, "CONFIRMED")}
                       >
                         Bestätigen
@@ -173,6 +200,15 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
           </DialogHeader>
           {selected && (
             <div className="space-y-3 text-sm">
+              {checkOverlap(selected) && (
+                <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-md mb-4 flex items-start gap-2">
+                  <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+                  <p>
+                    <strong>Achtung:</strong> Diese Anfrage überschneidet sich mit einer bereits bestätigten Buchung. 
+                    Eine Bestätigung ist nicht möglich.
+                  </p>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <span className="text-muted-foreground">E-Mail</span>
                 <span>{selected.email}</span>

@@ -55,11 +55,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
   }
 
+  const checkInDate = new Date(parsed.data.checkIn)
+  const checkOutDate = new Date(parsed.data.checkOut)
+
+  const overlapping = await prisma.booking.findFirst({
+    where: {
+      status: "CONFIRMED",
+      AND: [
+        { checkIn: { lt: checkOutDate } },
+        { checkOut: { gt: checkInDate } },
+      ],
+    },
+  })
+
+  if (overlapping) {
+    return NextResponse.json(
+      { error: "In diesem Zeitraum gibt es bereits eine bestätigte Buchung." },
+      { status: 409 }
+    )
+  }
+
   const booking = await prisma.booking.create({
     data: {
       ...parsed.data,
-      checkIn: new Date(parsed.data.checkIn),
-      checkOut: new Date(parsed.data.checkOut),
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
     },
   })
 

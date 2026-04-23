@@ -1,15 +1,21 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNode } from "@craftjs/core"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { format } from "date-fns"
+import { de } from "date-fns/locale"
+import { CalendarIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10)
@@ -50,17 +56,41 @@ export function ContactFormModuleView({
 }: ContactFormModuleProps) {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
+  const [unavailableDates, setUnavailableDates] = useState<{checkIn: Date, checkOut: Date}[]>([])
+
+  useEffect(() => {
+    fetch("/api/bookings/unavailable-dates")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setUnavailableDates(
+            data.map((d: any) => ({
+              checkIn: new Date(d.checkIn),
+              checkOut: new Date(d.checkOut),
+            }))
+          )
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const isDateUnavailable = (date: Date) => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    if (date < today) return true
+    return unavailableDates.some((range) => {
+      return date >= range.checkIn && date < range.checkOut
+    })
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema) as any,
     defaultValues: { guests: 2 },
   })
   const checkInValue = watch("checkIn")
+  const checkOutValue = watch("checkOut")
   const today = todayIso()
-  const minCheckOut = checkInValue
-    ? new Date(new Date(checkInValue).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-    : today
 
   async function onSubmit(data: Record<string, unknown>) {
     const typed = data as FormData
@@ -79,7 +109,16 @@ export function ContactFormModuleView({
     if (res.ok) {
       setSuccess(true)
     } else {
-      setError("Fehler beim Senden. Bitte versuchen Sie es erneut.")
+      try {
+        const errorData = await res.json()
+        if (errorData.error && typeof errorData.error === "string") {
+          setError(errorData.error)
+        } else {
+          setError("Fehler beim Senden. Bitte versuchen Sie es erneut.")
+        }
+      } catch {
+        setError("Fehler beim Senden. Bitte versuchen Sie es erneut.")
+      }
     }
   }
 
@@ -119,14 +158,78 @@ export function ContactFormModuleView({
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Anreise</Label>
-                <Input type="date" min={today} {...register("checkIn")} />
+              <div className="flex flex-col">
+                <Label className="mb-2">Anreise</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal border-[#dddddd]",
+                        !checkInValue && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {checkInValue ? format(new Date(checkInValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={checkInValue ? new Date(checkInValue) : undefined}
+                      onSelect={(date) => {
+                        if (date) {
+                          const offset = date.getTimezoneOffset()
+                          const localDate = new Date(date.getTime() - (offset*60*1000))
+                          setValue("checkIn", localDate.toISOString().split('T')[0], { shouldValidate: true })
+                        } else {
+                          setValue("checkIn", "", { shouldValidate: true })
+                        }
+                      }}
+                      disabled={isDateUnavailable}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
                 {errors.checkIn && <p className="text-xs text-destructive mt-1">{errors.checkIn.message}</p>}
               </div>
-              <div>
-                <Label>Abreise</Label>
-                <Input type="date" min={minCheckOut} {...register("checkOut")} />
+              <div className="flex flex-col">
+                <Label className="mb-2">Abreise</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal border-[#dddddd]",
+                        !checkOutValue && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {checkOutValue ? format(new Date(checkOutValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={checkOutValue ? new Date(checkOutValue) : undefined}
+                      onSelect={(date) => {
+                        if (date) {
+                          const offset = date.getTimezoneOffset()
+                          const localDate = new Date(date.getTime() - (offset*60*1000))
+                          setValue("checkOut", localDate.toISOString().split('T')[0], { shouldValidate: true })
+                        } else {
+                          setValue("checkOut", "", { shouldValidate: true })
+                        }
+                      }}
+                      disabled={(date) => {
+                        if (isDateUnavailable(date)) return true
+                        if (checkInValue && date <= new Date(checkInValue)) return true
+                        return false
+                      }}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
                 {errors.checkOut && <p className="text-xs text-destructive mt-1">{errors.checkOut.message}</p>}
               </div>
             </div>

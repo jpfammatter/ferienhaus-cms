@@ -30,6 +30,29 @@ export async function PATCH(
   const { id } = await params
   const { status } = await req.json()
 
+  const bookingToConfirm = await prisma.booking.findUnique({ where: { id } })
+  if (!bookingToConfirm) return NextResponse.json({ error: "Not found" }, { status: 404 })
+
+  if (status === "CONFIRMED") {
+    const overlapping = await prisma.booking.findFirst({
+      where: {
+        id: { not: id },
+        status: "CONFIRMED",
+        AND: [
+          { checkIn: { lt: bookingToConfirm.checkOut } },
+          { checkOut: { gt: bookingToConfirm.checkIn } },
+        ],
+      },
+    })
+
+    if (overlapping) {
+      return NextResponse.json(
+        { error: "Diese Buchung überschneidet sich mit einer bereits bestätigten Buchung." },
+        { status: 409 }
+      )
+    }
+  }
+
   const booking = await prisma.booking.update({
     where: { id },
     data: { status },
