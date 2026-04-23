@@ -8,7 +8,7 @@ import { z } from "zod"
 import { format } from "date-fns"
 import { de } from "date-fns/locale"
 import { CalendarIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -16,10 +16,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
-}
 
 const schema = z.object({
   firstName: z.string().min(1, "Pflichtfeld"),
@@ -90,7 +86,6 @@ export function ContactFormModuleView({
   })
   const checkInValue = watch("checkIn")
   const checkOutValue = watch("checkOut")
-  const today = todayIso()
 
   async function onSubmit(data: Record<string, unknown>) {
     const typed = data as FormData
@@ -161,17 +156,16 @@ export function ContactFormModuleView({
               <div className="flex flex-col">
                 <Label className="mb-2">Anreise</Label>
                 <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal border-[#dddddd]",
-                        !checkInValue && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {checkInValue ? format(new Date(checkInValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
-                    </Button>
+                  <PopoverTrigger
+                    type="button"
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "w-full justify-start text-left font-normal border-[#dddddd]",
+                      !checkInValue && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {checkInValue ? format(new Date(checkInValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
@@ -196,17 +190,16 @@ export function ContactFormModuleView({
               <div className="flex flex-col">
                 <Label className="mb-2">Abreise</Label>
                 <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal border-[#dddddd]",
-                        !checkOutValue && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {checkOutValue ? format(new Date(checkOutValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
-                    </Button>
+                  <PopoverTrigger
+                    type="button"
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "w-full justify-start text-left font-normal border-[#dddddd]",
+                      !checkOutValue && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {checkOutValue ? format(new Date(checkOutValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
