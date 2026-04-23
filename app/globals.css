@@ -72,7 +72,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.5rem;
+  --radius: 1rem;
   --sidebar: #f7f7f7;
   --sidebar-foreground: #222222;
   --sidebar-primary: #ff385c;
@@ -92,5 +92,6 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
 }

@@ -21,7 +21,7 @@ export function ImageModuleView({
   return (
     <div className={`${fullWidth ? "w-full" : "max-w-lg mx-auto"} p-2`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="w-full rounded-lg object-cover" />
+      <img src={src} alt={alt} className="w-full rounded-2xl object-cover shadow-lg shadow-black/5" />
       {caption && (
         <p className="text-center text-sm text-muted-foreground mt-2">{caption}</p>
       )}

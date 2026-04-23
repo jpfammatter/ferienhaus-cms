@@ -33,7 +33,7 @@ export function SliderModuleView({
   const next = () => setCurrent((c) => (c + 1) % images.length)
 
   return (
-    <div className="relative w-full overflow-hidden rounded-lg">
+    <div className="relative w-full overflow-hidden rounded-2xl shadow-xl shadow-black/10">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={images[current]}
@@ -45,13 +45,13 @@ export function SliderModuleView({
         <>
           <button
             onClick={prev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1"
+            className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/30 backdrop-blur-md border border-white/20 text-white rounded-full p-2 transition-all hover:bg-white/50 hover:scale-110 active:scale-95"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
           <button
             onClick={next}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1"
+            className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/30 backdrop-blur-md border border-white/20 text-white rounded-full p-2 transition-all hover:bg-white/50 hover:scale-110 active:scale-95"
           >
             <ChevronRight className="h-6 w-6" />
           </button>

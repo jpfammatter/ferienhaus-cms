@@ -41,7 +41,7 @@ export function PriceCalculatorModuleView({
   const inquireLink = `#buchung?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`
 
   return (
-    <Card className="max-w-md mx-auto">
+    <Card className="max-w-md mx-auto shadow-xl shadow-black/5 border-gray-100 rounded-2xl">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
@@ -89,7 +89,7 @@ export function PriceCalculatorModuleView({
         )}
         <a
           href={inquireLink}
-          className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:bg-primary/80"
+          className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-primary/50 hover:bg-primary/90 mt-2"
         >
           Jetzt anfragen
         </a>

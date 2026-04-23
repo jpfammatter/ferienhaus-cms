@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma"
 import PublicRenderer from "@/components/builder/PublicRenderer"
 
+import { PublicHeader } from "@/components/PublicHeader"
+import { PublicFooter } from "@/components/PublicFooter"
+
 export default async function PublicPage({
   params,
 }: {
@@ -12,5 +15,13 @@ export default async function PublicPage({
     where: { locale },
   })
 
-  return <PublicRenderer content={pageContent?.content ?? null} locale={locale} />
+  return (
+    <div className="flex flex-col min-h-screen bg-white">
+      <PublicHeader />
+      <div className="flex-grow">
+        <PublicRenderer content={pageContent?.content ?? null} locale={locale} />
+      </div>
+      <PublicFooter />
+    </div>
+  )
 }

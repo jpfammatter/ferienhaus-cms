@@ -40,7 +40,7 @@ function renderNode(nodeId: string, state: CraftState): React.ReactNode {
 
   if (componentName === "RootContainer") {
     return (
-      <div key={nodeId}>
+      <div key={nodeId} className="max-w-5xl mx-auto px-4 md:px-8 py-12 space-y-16">
         {nodes.map((id) => renderNode(id, state))}
       </div>
     )

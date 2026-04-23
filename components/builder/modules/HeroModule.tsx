@@ -30,13 +30,13 @@ export function HeroModuleView({
         backgroundPosition: "center",
       }}
     >
-      <div className="absolute inset-0 bg-black/40" />
-      <div className="relative z-10 px-6 py-16 text-white">
-        <h1 className="text-4xl md:text-6xl font-bold mb-4 drop-shadow">{title}</h1>
-        <p className="text-xl md:text-2xl mb-8 drop-shadow">{subtitle}</p>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
+      <div className="relative z-10 px-6 py-24 md:py-32 text-white">
+        <h1 className="text-4xl md:text-6xl font-bold mb-4 drop-shadow-md tracking-tight">{title}</h1>
+        <p className="text-xl md:text-2xl mb-8 drop-shadow-sm text-gray-100">{subtitle}</p>
         <a
           href={ctaLink}
-          className="inline-flex items-center justify-center rounded-lg border border-transparent bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-all hover:bg-primary/80"
+          className="inline-flex items-center justify-center rounded-lg border border-transparent bg-primary px-8 py-3 text-base font-bold text-primary-foreground transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg hover:shadow-primary/50 hover:bg-primary/90"
         >
           {ctaText}
         </a>
