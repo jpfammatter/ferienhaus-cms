@@ -38,7 +38,9 @@ export function MapsModuleView({
 export function MapsModule(props: MapsModuleProps) {
   const { connectors: { connect, drag } } = useNode()
   return (
-    <div ref={(ref) => { if (ref) connect(drag(ref)) }} className="cursor-grab">
+    <div ref={(ref) => { if (ref) connect(drag(ref)) }} className="relative cursor-grab">
+      {/* Overlay to catch clicks in the editor so the iframe doesn't swallow them */}
+      <div className="absolute inset-0 z-10" />
       <MapsModuleView {...props} />
     </div>
   )
