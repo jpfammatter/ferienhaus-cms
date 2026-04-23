@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { WEEKDAYS_DE } from "@/lib/bookingRules"
 import type { Settings } from "@prisma/client"
 
 type FormState = Omit<Settings, "id" | "updatedAt">
@@ -48,6 +50,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <Tabs defaultValue="general" className="space-y-6">
         <TabsList>
           <TabsTrigger value="general">Allgemein</TabsTrigger>
+          <TabsTrigger value="booking">Buchung</TabsTrigger>
           <TabsTrigger value="pricing">Preise</TabsTrigger>
           <TabsTrigger value="contact">Kontakt</TabsTrigger>
           <TabsTrigger value="payment">Zahlung / QR</TabsTrigger>
@@ -62,6 +65,46 @@ export function SettingsForm({ initial }: { initial: Settings }) {
               <Field label="Untertitel" value={form.siteSubtitle} onChange={(v) => set("siteSubtitle", v)} />
               <NumberField label="Min. Nächte" value={form.minNights} onChange={(v) => set("minNights", v)} />
               <NumberField label="Max. Gäste" value={form.maxGuests} onChange={(v) => set("maxGuests", v)} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="booking">
+          <Card>
+            <CardHeader><CardTitle>Buchungsmodus</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label>Modus</Label>
+                <Select
+                  value={form.bookingMode}
+                  onValueChange={(v) => set("bookingMode", v as "FLEXIBLE" | "WEEKLY")}
+                >
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FLEXIBLE">Flexibel (tageweise)</SelectItem>
+                    <SelectItem value="WEEKLY">Nur wöchentlich (z.B. Sa–Sa)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Im wöchentlichen Modus dürfen Gäste nur an dem gewählten Wochentag an- und abreisen; der Aufenthalt muss ein Vielfaches von 7 Nächten sein.
+                </p>
+              </div>
+              {form.bookingMode === "WEEKLY" && (
+                <div>
+                  <Label>Wechseltag</Label>
+                  <Select
+                    value={String(form.weeklyCheckInDay)}
+                    onValueChange={(v) => set("weeklyCheckInDay", Number(v))}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {WEEKDAYS_DE.map((w) => (
+                        <SelectItem key={w.value} value={String(w.value)}>{w.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

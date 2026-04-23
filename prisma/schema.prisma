@@ -51,6 +51,11 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum BookingMode {
+  FLEXIBLE
+  WEEKLY
+}
+
 model Settings {
   id              String   @id @default("singleton")
   siteName        String   @default("Ferienhaus")
@@ -60,6 +65,8 @@ model Settings {
   extraPerPerson  Float    @default(10)
   minNights       Int      @default(1)
   maxGuests       Int      @default(6)
+  bookingMode     BookingMode @default(FLEXIBLE)
+  weeklyCheckInDay Int      @default(6)
   contactEmail    String   @default("")
   contactPhone    String   @default("")
   ownerName       String   @default("")

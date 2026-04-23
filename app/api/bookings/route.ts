@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { getSettings } from "@/lib/settings"
+import { validateBookingDates } from "@/lib/bookingRules"
 import { z } from "zod"
 
 const bookingSchema = z.object({
@@ -14,25 +16,6 @@ const bookingSchema = z.object({
   guests: z.number().int().min(1),
   totalPrice: z.number().min(0),
   message: z.string().optional(),
-}).superRefine((data, ctx) => {
-  const ci = new Date(data.checkIn)
-  const co = new Date(data.checkOut)
-  if (isNaN(ci.getTime())) {
-    ctx.addIssue({ code: "custom", path: ["checkIn"], message: "Ungültiges Anreisedatum" })
-    return
-  }
-  if (isNaN(co.getTime())) {
-    ctx.addIssue({ code: "custom", path: ["checkOut"], message: "Ungültiges Abreisedatum" })
-    return
-  }
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  if (ci < today) {
-    ctx.addIssue({ code: "custom", path: ["checkIn"], message: "Anreise darf nicht in der Vergangenheit liegen" })
-  }
-  if (co <= ci) {
-    ctx.addIssue({ code: "custom", path: ["checkOut"], message: "Abreise muss nach der Anreise liegen" })
-  }
 })
 
 export async function GET() {
@@ -57,6 +40,20 @@ export async function POST(req: NextRequest) {
 
   const checkInDate = new Date(parsed.data.checkIn)
   const checkOutDate = new Date(parsed.data.checkOut)
+
+  if (isNaN(checkInDate.getTime()) || isNaN(checkOutDate.getTime())) {
+    return NextResponse.json({ error: "Ungültige Datumsangabe" }, { status: 400 })
+  }
+
+  const settings = await getSettings()
+  const ruleError = validateBookingDates(checkInDate, checkOutDate, {
+    mode: settings.bookingMode,
+    weeklyCheckInDay: settings.weeklyCheckInDay,
+    minNights: settings.minNights,
+  })
+  if (ruleError) {
+    return NextResponse.json({ error: ruleError }, { status: 400 })
+  }
 
   const overlapping = await prisma.booking.findFirst({
     where: {

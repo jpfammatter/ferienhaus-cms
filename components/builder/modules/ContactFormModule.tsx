@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import { validateBookingDates } from "@/lib/bookingRules"
 
 const schema = z.object({
   firstName: z.string().min(1, "Pflichtfeld"),
@@ -53,6 +54,16 @@ export function ContactFormModuleView({
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
   const [unavailableDates, setUnavailableDates] = useState<{checkIn: Date, checkOut: Date}[]>([])
+  const [bookingMode, setBookingMode] = useState<"FLEXIBLE" | "WEEKLY">("FLEXIBLE")
+  const [weeklyCheckInDay, setWeeklyCheckInDay] = useState<number>(6)
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
+    resolver: zodResolver(schema) as any,
+    defaultValues: { guests: 2 },
+  })
+  const checkInValue = watch("checkIn")
+  const checkOutValue = watch("checkOut")
 
   useEffect(() => {
     fetch("/api/bookings/unavailable-dates")
@@ -68,30 +79,59 @@ export function ContactFormModuleView({
         }
       })
       .catch(() => {})
+
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((s) => {
+        if (s?.bookingMode) setBookingMode(s.bookingMode)
+        if (typeof s?.weeklyCheckInDay === "number") setWeeklyCheckInDay(s.weeklyCheckInDay)
+      })
+      .catch(() => {})
   }, [])
 
-  const isDateUnavailable = (date: Date) => {
+  const isCheckInUnavailable = (date: Date) => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
     if (date < today) return true
-    return unavailableDates.some((range) => {
-      return date >= range.checkIn && date < range.checkOut
-    })
+    if (bookingMode === "WEEKLY" && date.getDay() !== weeklyCheckInDay) return true
+    return unavailableDates.some((range) => date >= range.checkIn && date < range.checkOut)
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
-    resolver: zodResolver(schema) as any,
-    defaultValues: { guests: 2 },
-  })
-  const checkInValue = watch("checkIn")
-  const checkOutValue = watch("checkOut")
+  const isCheckOutUnavailable = (date: Date) => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    if (date < today) return true
+    if (bookingMode === "WEEKLY") {
+      if (date.getDay() !== weeklyCheckInDay) return true
+      if (checkInValue) {
+        const ci = new Date(checkInValue)
+        if (date <= ci) return true
+      }
+      return false
+    }
+    if (checkInValue) {
+      const ci = new Date(checkInValue)
+      if (date <= ci) return true
+    }
+    return unavailableDates.some((range) => date >= range.checkIn && date < range.checkOut)
+  }
 
   async function onSubmit(data: Record<string, unknown>) {
     const typed = data as FormData
     setError("")
     const checkIn = new Date(typed.checkIn)
     const checkOut = new Date(typed.checkOut)
+
+    const ruleError = validateBookingDates(checkIn, checkOut, {
+      mode: bookingMode,
+      weeklyCheckInDay,
+      minNights: 1,
+    })
+    if (ruleError) {
+      setError(ruleError)
+      return
+    }
+
     const nights = Math.max(0, Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24)))
     const totalPrice = nights * pricePerNight
 
@@ -180,7 +220,7 @@ export function ContactFormModuleView({
                           setValue("checkIn", "", { shouldValidate: true })
                         }
                       }}
-                      disabled={isDateUnavailable}
+                      disabled={isCheckInUnavailable}
                       initialFocus
                     />
                   </PopoverContent>
@@ -214,11 +254,7 @@ export function ContactFormModuleView({
                           setValue("checkOut", "", { shouldValidate: true })
                         }
                       }}
-                      disabled={(date) => {
-                        if (isDateUnavailable(date)) return true
-                        if (checkInValue && date <= new Date(checkInValue)) return true
-                        return false
-                      }}
+                      disabled={isCheckOutUnavailable}
                       initialFocus
                     />
                   </PopoverContent>
