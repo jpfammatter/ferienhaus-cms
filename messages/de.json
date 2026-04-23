@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "contact": "Kontakt",
+    "booking": "Buchung"
+  },
+  "hero": {
+    "title": "Willkommen in unserem Ferienhaus",
+    "subtitle": "Entspannung pur in idyllischer Lage",
+    "cta": "Verfügbarkeit prüfen"
+  },
+  "booking": {
+    "title": "Buchungsanfrage",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "checkIn": "Anreise",
+    "checkOut": "Abreise",
+    "guests": "Anzahl Gäste",
+    "message": "Nachricht",
+    "submit": "Anfrage senden",
+    "success": "Ihre Anfrage wurde erfolgreich gesendet!",
+    "error": "Fehler beim Senden. Bitte versuchen Sie es erneut."
+  },
+  "calculator": {
+    "title": "Preisrechner",
+    "checkIn": "Anreise",
+    "checkOut": "Abreise",
+    "guests": "Gäste",
+    "nights": "Nächte",
+    "pricePerNight": "Preis pro Nacht",
+    "cleaning": "Reinigungsgebühr",
+    "total": "Gesamtpreis",
+    "inquire": "Jetzt anfragen"
+  }
+}

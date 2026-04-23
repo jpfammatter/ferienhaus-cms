@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model PageContent {
+  id        String   @id @default(cuid())
+  locale    String   @unique
+  content   Json
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  firstName  String
+  lastName   String
+  email      String
+  phone      String?
+  checkIn    DateTime
+  checkOut   DateTime
+  guests     Int
+  totalPrice Float
+  status     BookingStatus @default(PENDING)
+  message    String?
+  createdAt  DateTime      @default(now())
+  invoices   Invoice[]
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  bookingId     String
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+  invoiceNumber String   @unique
+  issuedAt      DateTime @default(now())
+  pdfUrl        String?
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Settings {
+  id              String   @id @default("singleton")
+  siteName        String   @default("Ferienhaus")
+  siteSubtitle    String   @default("")
+  pricePerNight   Float    @default(150)
+  cleaningFee     Float    @default(80)
+  extraPerPerson  Float    @default(10)
+  minNights       Int      @default(1)
+  maxGuests       Int      @default(6)
+  contactEmail    String   @default("")
+  contactPhone    String   @default("")
+  ownerName       String   @default("")
+  ownerStreet     String   @default("")
+  ownerZip        String   @default("")
+  ownerCity       String   @default("")
+  ownerCountry    String   @default("CH")
+  iban            String   @default("")
+  paymentDueDays  Int      @default(14)
+  primaryColor    String   @default("oklch(0.205 0 0)")
+  accentColor     String   @default("oklch(0.97 0 0)")
+  borderRadius    String   @default("0.625rem")
+  fontFamily      String   @default("Geist")
+  updatedAt       DateTime @updatedAt
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  filename  String
+  url       String
+  mimeType  String
+  size      Int
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+}

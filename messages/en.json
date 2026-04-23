@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "home": "Home",
+    "contact": "Contact",
+    "booking": "Booking"
+  },
+  "hero": {
+    "title": "Welcome to our Holiday Home",
+    "subtitle": "Pure relaxation in an idyllic setting",
+    "cta": "Check Availability"
+  },
+  "booking": {
+    "title": "Booking Inquiry",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "email": "E-Mail",
+    "phone": "Phone",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "guests": "Number of Guests",
+    "message": "Message",
+    "submit": "Send Inquiry",
+    "success": "Your inquiry has been sent successfully!",
+    "error": "Error sending. Please try again."
+  },
+  "calculator": {
+    "title": "Price Calculator",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "guests": "Guests",
+    "nights": "Nights",
+    "pricePerNight": "Price per night",
+    "cleaning": "Cleaning fee",
+    "total": "Total price",
+    "inquire": "Inquire now"
+  }
+}
