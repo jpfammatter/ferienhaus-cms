@@ -28,6 +28,11 @@ export function PriceCalculatorModuleView({
   const [checkOut, setCheckOut] = useState("")
   const [guests, setGuests] = useState(2)
 
+  const today = new Date().toISOString().slice(0, 10)
+  const minCheckOut = checkIn
+    ? new Date(new Date(checkIn).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    : today
+
   const nights = checkIn && checkOut ? diffDays(new Date(checkIn), new Date(checkOut)) : 0
   const total = nights > 0
     ? nights * pricePerNight + cleaningFee + (guests - 1) * extraPerPerson
@@ -44,11 +49,11 @@ export function PriceCalculatorModuleView({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label>Anreise</Label>
-            <Input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+            <Input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
           </div>
           <div>
             <Label>Abreise</Label>
-            <Input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
+            <Input type="date" min={minCheckOut} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
           </div>
         </div>
         <div>

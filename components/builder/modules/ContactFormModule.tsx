@@ -11,6 +11,10 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
 const schema = z.object({
   firstName: z.string().min(1, "Pflichtfeld"),
   lastName: z.string().min(1, "Pflichtfeld"),
@@ -20,6 +24,17 @@ const schema = z.object({
   checkOut: z.string().min(1, "Pflichtfeld"),
   guests: z.coerce.number().int().min(1),
   message: z.string().optional(),
+}).superRefine((data, ctx) => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const ci = new Date(data.checkIn)
+  const co = new Date(data.checkOut)
+  if (ci < today) {
+    ctx.addIssue({ code: "custom", path: ["checkIn"], message: "Anreise darf nicht in der Vergangenheit liegen" })
+  }
+  if (co <= ci) {
+    ctx.addIssue({ code: "custom", path: ["checkOut"], message: "Abreise muss nach der Anreise liegen" })
+  }
 })
 
 type FormData = z.infer<typeof schema>
@@ -37,10 +52,15 @@ export function ContactFormModuleView({
   const [error, setError] = useState("")
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema) as any,
     defaultValues: { guests: 2 },
   })
+  const checkInValue = watch("checkIn")
+  const today = todayIso()
+  const minCheckOut = checkInValue
+    ? new Date(new Date(checkInValue).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    : today
 
   async function onSubmit(data: Record<string, unknown>) {
     const typed = data as FormData
@@ -101,12 +121,12 @@ export function ContactFormModuleView({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>Anreise</Label>
-                <Input type="date" {...register("checkIn")} />
+                <Input type="date" min={today} {...register("checkIn")} />
                 {errors.checkIn && <p className="text-xs text-destructive mt-1">{errors.checkIn.message}</p>}
               </div>
               <div>
                 <Label>Abreise</Label>
-                <Input type="date" {...register("checkOut")} />
+                <Input type="date" min={minCheckOut} {...register("checkOut")} />
                 {errors.checkOut && <p className="text-xs text-destructive mt-1">{errors.checkOut.message}</p>}
               </div>
             </div>

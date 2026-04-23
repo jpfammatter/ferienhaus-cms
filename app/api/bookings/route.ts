@@ -14,6 +14,25 @@ const bookingSchema = z.object({
   guests: z.number().int().min(1),
   totalPrice: z.number().min(0),
   message: z.string().optional(),
+}).superRefine((data, ctx) => {
+  const ci = new Date(data.checkIn)
+  const co = new Date(data.checkOut)
+  if (isNaN(ci.getTime())) {
+    ctx.addIssue({ code: "custom", path: ["checkIn"], message: "Ungültiges Anreisedatum" })
+    return
+  }
+  if (isNaN(co.getTime())) {
+    ctx.addIssue({ code: "custom", path: ["checkOut"], message: "Ungültiges Abreisedatum" })
+    return
+  }
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  if (ci < today) {
+    ctx.addIssue({ code: "custom", path: ["checkIn"], message: "Anreise darf nicht in der Vergangenheit liegen" })
+  }
+  if (co <= ci) {
+    ctx.addIssue({ code: "custom", path: ["checkOut"], message: "Abreise muss nach der Anreise liegen" })
+  }
 })
 
 export async function GET() {
