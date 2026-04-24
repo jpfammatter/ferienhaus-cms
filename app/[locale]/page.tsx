@@ -17,7 +17,7 @@ export default async function PublicPage({
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
-      <PublicHeader />
+      <PublicHeader locale={locale} />
       <div className="flex-grow">
         <PublicRenderer content={pageContent?.content ?? null} locale={locale} />
       </div>

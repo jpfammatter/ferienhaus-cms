@@ -80,6 +80,11 @@ model Settings {
   accentColor     String   @default("oklch(0.97 0 0)")
   borderRadius    String   @default("0.625rem")
   fontFamily      String   @default("Geist")
+  headerLogoText  String   @default("")
+  headerCtaLabel  String   @default("Buchen")
+  headerCtaLink   String   @default("#buchung")
+  footerDescription String @default("")
+  footerCopyright String   @default("")
   updatedAt       DateTime @updatedAt
 }
 

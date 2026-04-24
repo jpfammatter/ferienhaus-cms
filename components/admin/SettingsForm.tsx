@@ -50,6 +50,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <Tabs defaultValue="general" className="space-y-6">
         <TabsList>
           <TabsTrigger value="general">Allgemein</TabsTrigger>
+          <TabsTrigger value="header-footer">Header / Footer</TabsTrigger>
           <TabsTrigger value="booking">Buchung</TabsTrigger>
           <TabsTrigger value="pricing">Preise</TabsTrigger>
           <TabsTrigger value="contact">Kontakt</TabsTrigger>
@@ -65,6 +66,57 @@ export function SettingsForm({ initial }: { initial: Settings }) {
               <Field label="Untertitel" value={form.siteSubtitle} onChange={(v) => set("siteSubtitle", v)} />
               <NumberField label="Min. Nächte" value={form.minNights} onChange={(v) => set("minNights", v)} />
               <NumberField label="Max. Gäste" value={form.maxGuests} onChange={(v) => set("maxGuests", v)} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="header-footer">
+          <Card>
+            <CardHeader><CardTitle>Header</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <Field
+                label="Logo-Text (leer = Seitenname)"
+                value={form.headerLogoText}
+                onChange={(v) => set("headerLogoText", v)}
+                placeholder={form.siteName}
+              />
+              <Field
+                label="Button-Beschriftung"
+                value={form.headerCtaLabel}
+                onChange={(v) => set("headerCtaLabel", v)}
+              />
+              <Field
+                label="Button-Link"
+                value={form.headerCtaLink}
+                onChange={(v) => set("headerCtaLink", v)}
+                placeholder="#buchung"
+              />
+            </CardContent>
+          </Card>
+          <Card className="mt-6">
+            <CardHeader><CardTitle>Footer</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label>Beschreibung</Label>
+                <textarea
+                  value={form.footerDescription}
+                  onChange={(e) => set("footerDescription", e.target.value)}
+                  rows={4}
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Kurzer Text, der im Footer neben dem Seitennamen angezeigt wird.
+                </p>
+              </div>
+              <Field
+                label="Copyright-Zeile (leer = automatisch)"
+                value={form.footerCopyright}
+                onChange={(v) => set("footerCopyright", v)}
+                placeholder={`© ${new Date().getFullYear()} ${form.siteName}. Alle Rechte vorbehalten.`}
+              />
+              <p className="text-xs text-muted-foreground">
+                Kontakt-Angaben (E-Mail, Telefon, Adresse) werden aus den Tabs „Kontakt" und „Zahlung / QR" übernommen.
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
