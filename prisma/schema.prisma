@@ -21,53 +21,81 @@ model PageContent {
 }
 
 model Booking {
-  id         String        @id @default(cuid())
-  firstName  String
-  lastName   String
-  email      String
-  phone      String?
-  checkIn    DateTime
-  checkOut   DateTime
-  guests     Int
-  totalPrice Float
-  status     BookingStatus @default(PENDING)
+  id           String        @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  checkIn      DateTime
+  checkOut     DateTime
+  guests       Int
+  totalPrice   Float
+  status       BookingStatus @default(PENDING)
+  message      String?
+  createdAt    DateTime      @default(now())
+  platformId   String?
+  platform     Platform?     @relation(fields: [platformId], references: [id])
+  externalId   String?
+  platformName String?
+  invoices     Invoice[]
+
+  @@unique([platformId, externalId])
+}
+
+model Platform {
+  id               String     @id @default(cuid())
+  name             String
+  slug             String     @unique
+  isActive         Boolean    @default(true)
+  credentials      Json
+  listingId        String?
+  lastSyncAt       DateTime?
+  syncStatus       SyncStatus @default(IDLE)
+  autoSync         Boolean    @default(true)
+  syncIntervalMin  Int        @default(15)
+  syncContent      Boolean    @default(true)
+  syncAvailability Boolean    @default(true)
+  syncPricing      Boolean    @default(true)
+  syncBookings     Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  syncLogs         SyncLog[]
+  bookings         Booking[]
+}
+
+model SyncLog {
+  id         String     @id @default(cuid())
+  platformId String
+  platform   Platform   @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  type       SyncType
+  status     SyncStatus
   message    String?
-  createdAt  DateTime      @default(now())
-  source     BookingSource @default(DIRECT)
-  externalId String?
-  channelId  String?
-  channel    ChannelConfig? @relation(fields: [channelId], references: [id])
-  invoices   Invoice[]
+  createdAt  DateTime   @default(now())
 
-  @@unique([channelId, externalId])
+  @@index([platformId, createdAt])
 }
 
-enum BookingSource {
-  DIRECT
-  AIRBNB
-  BOOKING
-  VRBO
-  SMOOBU
-  HOSTAWAY
-  HOSTEX
-  LODGIFY
-  OTHER
+model ListingData {
+  id          String   @id @default(cuid())
+  locale      String   @unique
+  title       String
+  description String
+  amenities   Json
+  houseRules  String?
+  images      Json
+  updatedAt   DateTime @updatedAt
 }
 
-model ChannelConfig {
-  id         String         @id @default(cuid())
-  name       String
-  source     BookingSource
-  apiKey     String?
-  apiSecret  String?
-  baseUrl    String?
-  listingId  String?
-  enabled    Boolean        @default(true)
-  lastSyncAt DateTime?
-  lastError  String?
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
-  bookings   Booking[]
+model PricingConfig {
+  id              String   @id @default("singleton")
+  basePrice       Float    @default(150)
+  cleaningFee     Float    @default(80)
+  extraGuestFee   Float    @default(10)
+  extraGuestAfter Int      @default(4)
+  currency        String   @default("CHF")
+  minStay         Int      @default(1)
+  seasonalPrices  Json?
+  updatedAt       DateTime @updatedAt
 }
 
 model Invoice {
@@ -83,6 +111,22 @@ enum BookingStatus {
   PENDING
   CONFIRMED
   CANCELLED
+  CONFLICT
+}
+
+enum SyncType {
+  PUSH_CONTENT
+  PUSH_AVAILABILITY
+  PUSH_PRICING
+  PULL_BOOKINGS
+  TEST_CONNECTION
+}
+
+enum SyncStatus {
+  IDLE
+  RUNNING
+  SUCCESS
+  FAILED
 }
 
 enum BookingMode {
@@ -91,35 +135,35 @@ enum BookingMode {
 }
 
 model Settings {
-  id              String   @id @default("singleton")
-  siteName        String   @default("Ferienhaus")
-  siteSubtitle    String   @default("")
-  pricePerNight   Float    @default(150)
-  cleaningFee     Float    @default(80)
-  extraPerPerson  Float    @default(10)
-  minNights       Int      @default(1)
-  maxGuests       Int      @default(6)
-  bookingMode     BookingMode @default(FLEXIBLE)
-  weeklyCheckInDay Int      @default(6)
-  contactEmail    String   @default("")
-  contactPhone    String   @default("")
-  ownerName       String   @default("")
-  ownerStreet     String   @default("")
-  ownerZip        String   @default("")
-  ownerCity       String   @default("")
-  ownerCountry    String   @default("CH")
-  iban            String   @default("")
-  paymentDueDays  Int      @default(14)
-  primaryColor    String   @default("oklch(0.205 0 0)")
-  accentColor     String   @default("oklch(0.97 0 0)")
-  borderRadius    String   @default("0.625rem")
-  fontFamily      String   @default("Geist")
-  headerLogoText  String   @default("")
-  headerCtaLabel  String   @default("Buchen")
-  headerCtaLink   String   @default("#buchung")
-  footerDescription String @default("")
-  footerCopyright String   @default("")
-  updatedAt       DateTime @updatedAt
+  id                String      @id @default("singleton")
+  siteName          String      @default("Ferienhaus")
+  siteSubtitle      String      @default("")
+  pricePerNight     Float       @default(150)
+  cleaningFee       Float       @default(80)
+  extraPerPerson    Float       @default(10)
+  minNights         Int         @default(1)
+  maxGuests         Int         @default(6)
+  bookingMode       BookingMode @default(FLEXIBLE)
+  weeklyCheckInDay  Int         @default(6)
+  contactEmail      String      @default("")
+  contactPhone      String      @default("")
+  ownerName         String      @default("")
+  ownerStreet       String      @default("")
+  ownerZip          String      @default("")
+  ownerCity         String      @default("")
+  ownerCountry      String      @default("CH")
+  iban              String      @default("")
+  paymentDueDays    Int         @default(14)
+  primaryColor      String      @default("oklch(0.205 0 0)")
+  accentColor       String      @default("oklch(0.97 0 0)")
+  borderRadius      String      @default("0.625rem")
+  fontFamily        String      @default("Geist")
+  headerLogoText    String      @default("")
+  headerCtaLabel    String      @default("Buchen")
+  headerCtaLink     String      @default("#buchung")
+  footerDescription String      @default("")
+  footerCopyright   String      @default("")
+  updatedAt         DateTime    @updatedAt
 }
 
 model MediaAsset {

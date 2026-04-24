@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { SOURCE_COLORS, SOURCE_LABELS } from "@/lib/channels"
 import type { Booking } from "@prisma/client"
 
 const locales = { de }
@@ -23,12 +22,14 @@ const statusColors: Record<string, string> = {
   PENDING: "#f59e0b",
   CONFIRMED: "#22c55e",
   CANCELLED: "#ef4444",
+  CONFLICT: "#dc2626",
 }
 
 const statusLabels: Record<string, string> = {
   PENDING: "Ausstehend",
   CONFIRMED: "Bestätigt",
   CANCELLED: "Storniert",
+  CONFLICT: "Konflikt",
 }
 
 export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
@@ -37,7 +38,7 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
   const [selected, setSelected] = useState<Booking | null>(null)
 
   const events = bookings.map((b) => {
-    const prefix = b.source === "DIRECT" ? "" : `[${SOURCE_LABELS[b.source]}] `
+    const prefix = b.platformName ? `[${b.platformName}] ` : ""
     return {
       id: b.id,
       title: `${prefix}${b.firstName} ${b.lastName} (${b.guests} Gäste)`,
@@ -75,36 +76,32 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
             week: "Woche",
             day: "Tag",
           }}
-          eventPropGetter={(event) => {
-            const b = event.resource as Booking
-            const bg = b.status === "CANCELLED"
-              ? statusColors.CANCELLED
-              : b.status === "PENDING"
-                ? statusColors.PENDING
-                : SOURCE_COLORS[b.source] ?? statusColors.CONFIRMED
-            return {
-              style: {
-                backgroundColor: bg,
-                border: "none",
-                borderRadius: "4px",
-              },
-            }
-          }}
+          eventPropGetter={(event) => ({
+            style: {
+              backgroundColor: statusColors[(event.resource as Booking).status] ?? "#6366f1",
+              border: "none",
+              borderRadius: "4px",
+            },
+          })}
           onSelectEvent={(event) => setSelected(event.resource as Booking)}
         />
       </div>
 
-      <div className="mt-4 flex gap-4 text-sm">
+      <div className="mt-4 flex gap-4 text-sm flex-wrap">
         <span className="flex items-center gap-2">
-          <span className="inline-block w-3 h-3 rounded-full bg-yellow-400" />
+          <span className="inline-block w-3 h-3 rounded-full" style={{ background: statusColors.PENDING }} />
           Ausstehend
         </span>
         <span className="flex items-center gap-2">
-          <span className="inline-block w-3 h-3 rounded-full bg-green-500" />
+          <span className="inline-block w-3 h-3 rounded-full" style={{ background: statusColors.CONFIRMED }} />
           Bestätigt
         </span>
         <span className="flex items-center gap-2">
-          <span className="inline-block w-3 h-3 rounded-full bg-red-500" />
+          <span className="inline-block w-3 h-3 rounded-full" style={{ background: statusColors.CONFLICT }} />
+          Konflikt
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="inline-block w-3 h-3 rounded-full" style={{ background: statusColors.CANCELLED }} />
           Storniert
         </span>
       </div>
@@ -134,10 +131,13 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                 <span className="text-muted-foreground">Status</span>
                 <Badge>{statusLabels[selected.status]}</Badge>
                 <span className="text-muted-foreground">Quelle</span>
-                <span className="flex items-center gap-2">
-                  <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: SOURCE_COLORS[selected.source] }} />
-                  {SOURCE_LABELS[selected.source]}
-                </span>
+                <span>{selected.platformName ?? "Direkt"}</span>
+                {selected.externalId && (
+                  <>
+                    <span className="text-muted-foreground">Externe ID</span>
+                    <span className="font-mono text-xs">{selected.externalId}</span>
+                  </>
+                )}
               </div>
               {selected.message && (
                 <div>

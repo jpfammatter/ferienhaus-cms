@@ -27,7 +27,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { SOURCE_COLORS, SOURCE_LABELS } from "@/lib/channels"
 import type { Booking, Invoice } from "@prisma/client"
 
 type BookingWithInvoices = Booking & { invoices: Invoice[] }
@@ -36,12 +35,14 @@ const statusLabels: Record<string, string> = {
   PENDING: "Ausstehend",
   CONFIRMED: "Bestätigt",
   CANCELLED: "Storniert",
+  CONFLICT: "Konflikt",
 }
 
 const statusVariants: Record<string, "default" | "secondary" | "destructive"> = {
   PENDING: "secondary",
   CONFIRMED: "default",
   CANCELLED: "destructive",
+  CONFLICT: "destructive",
 }
 
 export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] }) {
@@ -126,12 +127,8 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
                   {b.firstName} {b.lastName}
                 </TableCell>
                 <TableCell>
-                  <span className="inline-flex items-center gap-2 text-xs">
-                    <span
-                      className="inline-block w-2.5 h-2.5 rounded-full"
-                      style={{ background: SOURCE_COLORS[b.source] }}
-                    />
-                    {SOURCE_LABELS[b.source]}
+                  <span className="text-xs">
+                    {b.platformName ?? "Direkt"}
                   </span>
                 </TableCell>
                 <TableCell>{b.email}</TableCell>
