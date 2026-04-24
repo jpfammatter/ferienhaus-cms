@@ -1,13 +1,14 @@
+import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { BookOpen, CalendarDays, TrendingUp, AlertCircle } from "lucide-react"
+import { BookOpen, CalendarDays, TrendingUp, AlertCircle, AlertTriangle } from "lucide-react"
 
 export default async function AdminDashboard() {
   const now = new Date()
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
 
-  const [totalBookings, monthBookings, pendingBookings, nextBooking, allConfirmed] =
+  const [totalBookings, monthBookings, pendingBookings, nextBooking, allConfirmed, conflictCount] =
     await Promise.all([
       prisma.booking.count(),
       prisma.booking.count({
@@ -25,6 +26,7 @@ export default async function AdminDashboard() {
           checkOut: { gte: startOfMonth },
         },
       }),
+      prisma.booking.count({ where: { status: "CONFLICT" } }),
     ])
 
   // Auslastung: Tage mit bestätigten Buchungen im aktuellen Monat
@@ -42,6 +44,23 @@ export default async function AdminDashboard() {
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
+
+      {conflictCount > 0 && (
+        <Link
+          href="/admin/bookings?status=CONFLICT"
+          className="mb-6 flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-destructive hover:bg-destructive/15 transition-colors"
+        >
+          <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">
+              {conflictCount} Buchungskonflikt{conflictCount === 1 ? "" : "e"} gefunden — bitte prüfen
+            </p>
+            <p className="text-sm">
+              Externe Buchung(en) überschneiden sich mit bereits bestehenden Zeiträumen. Entscheide manuell, welche Buchung gilt.
+            </p>
+          </div>
+        </Link>
+      )}
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <Card>

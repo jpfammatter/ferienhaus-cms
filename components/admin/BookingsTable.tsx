@@ -45,13 +45,29 @@ const statusVariants: Record<string, "default" | "secondary" | "destructive"> = 
   CONFLICT: "destructive",
 }
 
-export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] }) {
+export function BookingsTable({
+  bookings,
+  initialStatusFilter,
+  initialPlatformFilter,
+}: {
+  bookings: BookingWithInvoices[]
+  initialStatusFilter?: string
+  initialPlatformFilter?: string
+}) {
   const router = useRouter()
-  const [filter, setFilter] = useState("ALL")
+  const [filter, setFilter] = useState(initialStatusFilter ?? "ALL")
+  const [platformFilter, setPlatformFilter] = useState(initialPlatformFilter ?? "ALL")
   const [selected, setSelected] = useState<BookingWithInvoices | null>(null)
 
-  const filtered =
-    filter === "ALL" ? bookings : bookings.filter((b) => b.status === filter)
+  const platformOptions = Array.from(
+    new Set(bookings.map((b) => b.platformName ?? "Direkt")),
+  ).sort()
+
+  const filtered = bookings.filter((b) => {
+    if (filter !== "ALL" && b.status !== filter) return false
+    if (platformFilter !== "ALL" && (b.platformName ?? "Direkt") !== platformFilter) return false
+    return true
+  })
 
   const confirmedBookings = bookings.filter((b) => b.status === "CONFIRMED")
   
@@ -90,7 +106,7 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
 
   return (
     <>
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex items-center gap-3 flex-wrap">
         <Select value={filter} onValueChange={(v) => { if (v !== null) setFilter(v) }}>
           <SelectTrigger className="w-48">
             <SelectValue placeholder="Status filtern" />
@@ -99,7 +115,19 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
             <SelectItem value="ALL">Alle</SelectItem>
             <SelectItem value="PENDING">Ausstehend</SelectItem>
             <SelectItem value="CONFIRMED">Bestätigt</SelectItem>
+            <SelectItem value="CONFLICT">Konflikt</SelectItem>
             <SelectItem value="CANCELLED">Storniert</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={platformFilter} onValueChange={(v) => { if (v !== null) setPlatformFilter(v) }}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Plattform filtern" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Alle Plattformen</SelectItem>
+            {platformOptions.map((p) => (
+              <SelectItem key={p} value={p}>{p}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <span className="text-sm text-muted-foreground">{filtered.length} Buchungen</span>

@@ -110,8 +110,20 @@ export function ListingDataForm({
       router.refresh()
 
       if (syncAfter) {
-        const r = await fetch("/api/sync/trigger-content", { method: "POST" }).catch(() => null)
-        if (!r || !r.ok) toast.message("Content-Sync via Channels-Seite manuell auslösen")
+        const platforms = await fetch("/api/channels").then((r) => r.json()).catch(() => [])
+        if (Array.isArray(platforms) && platforms.length > 0) {
+          const results = await Promise.all(
+            platforms
+              .filter((p: { isActive: boolean; syncContent: boolean }) => p.isActive && p.syncContent)
+              .map((p: { id: string }) =>
+                fetch(`/api/channels/${p.id}/sync`, { method: "POST" }).then((r) => r.json()).catch(() => null),
+              ),
+          )
+          const ok = results.filter((r) => r && !r.error).length
+          toast.message(`${ok} Plattform(en) synchronisiert`)
+        } else {
+          toast.message("Keine aktiven Plattformen zum Sync vorhanden")
+        }
       }
     } finally {
       setSaving(false)
