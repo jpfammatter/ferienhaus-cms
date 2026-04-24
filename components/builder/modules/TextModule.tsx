@@ -1,9 +1,9 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useNode } from "@craftjs/core"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
@@ -11,6 +11,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+
+const RichTextEditor = dynamic(
+  () => import("../RichTextEditor").then((m) => m.RichTextEditor),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded border border-input bg-background px-3 py-2 text-sm text-muted-foreground">
+        Editor wird geladen…
+      </div>
+    ),
+  },
+)
 
 interface TextModuleProps {
   text?: string
@@ -20,15 +32,24 @@ interface TextModuleProps {
   fontWeight?: "normal" | "bold"
 }
 
+const DEFAULT_TEXT = "<p>Ihr Text hier…</p>"
+
+function looksLikeHtml(value: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(value)
+}
+
 export function TextModuleView({
-  text = "Ihr Text hier...",
+  text = DEFAULT_TEXT,
   fontSize = "16",
   color = "#000000",
   align = "left",
   fontWeight = "normal",
 }: TextModuleProps) {
+  const html = looksLikeHtml(text) ? text : `<p>${text}</p>`
+
   return (
     <div
+      className="rich-text-content"
       style={{
         fontSize: `${fontSize}px`,
         color,
@@ -36,9 +57,8 @@ export function TextModuleView({
         fontWeight,
         padding: "8px",
       }}
-    >
-      {text}
-    </div>
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   )
 }
 
@@ -57,11 +77,10 @@ function TextModuleSettings() {
   return (
     <div className="space-y-4 p-4">
       <div>
-        <Label>Text</Label>
-        <Textarea
-          value={props.text ?? ""}
-          onChange={(e) => setProp((p: TextModuleProps) => (p.text = e.target.value))}
-          rows={4}
+        <Label className="mb-2 block">Text</Label>
+        <RichTextEditor
+          value={props.text ?? DEFAULT_TEXT}
+          onChange={(html) => setProp((p: TextModuleProps) => (p.text = html))}
         />
       </div>
       <div>
@@ -113,6 +132,6 @@ function TextModuleSettings() {
 
 TextModule.craft = {
   displayName: "Text",
-  props: { text: "Ihr Text hier...", fontSize: "16", color: "#000000", align: "left", fontWeight: "normal" },
+  props: { text: DEFAULT_TEXT, fontSize: "16", color: "#000000", align: "left", fontWeight: "normal" },
   related: { settings: TextModuleSettings },
 }

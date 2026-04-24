@@ -112,8 +112,55 @@
   }
   .rich-text-content strong { font-weight: 700; }
   .rich-text-content em { font-style: italic; }
+  .rich-text-content s { text-decoration: line-through; }
+  .rich-text-content code {
+    background: #f1f5f9;
+    padding: 0.125em 0.375em;
+    border-radius: 0.25em;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.9em;
+  }
+  .rich-text-content pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.75em 1em;
+    border-radius: 0.5em;
+    overflow-x: auto;
+    margin: 0.75em 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.9em;
+  }
+  .rich-text-content pre code { background: transparent; padding: 0; color: inherit; }
+  .rich-text-content mark { background: #fef08a; padding: 0 0.125em; }
+  .rich-text-content hr { border: 0; border-top: 1px solid #e5e7eb; margin: 1.5em 0; }
+  .rich-text-content figure { margin: 0.75em 0; }
+  .rich-text-content figure.image img { max-width: 100%; height: auto; }
+  .rich-text-content figure.image.image-style-side { float: right; margin-left: 1em; max-width: 50%; }
+  .rich-text-content figure.image.image_resized { display: inline-block; }
+  .rich-text-content figcaption {
+    font-size: 0.875em;
+    color: #6b7280;
+    text-align: center;
+    padding-top: 0.25em;
+  }
+  .rich-text-content table {
+    border-collapse: collapse;
+    margin: 0.75em 0;
+    width: 100%;
+  }
+  .rich-text-content table th,
+  .rich-text-content table td {
+    border: 1px solid #e5e7eb;
+    padding: 0.5em 0.75em;
+    text-align: left;
+  }
+  .rich-text-content table th { background: #f9fafb; font-weight: 600; }
 
   .rich-text-editor .ck-editor__editable_inline {
-    min-height: 180px;
+    min-height: 240px;
+    max-height: 65vh;
+  }
+  .rich-text-editor .ck.ck-toolbar {
+    flex-wrap: wrap;
   }
 }
