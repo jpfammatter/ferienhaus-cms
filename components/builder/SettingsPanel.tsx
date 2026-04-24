@@ -1,8 +1,14 @@
 "use client"
 
+import { useEffect, useRef, useState, useCallback } from "react"
 import { useEditor } from "@craftjs/core"
 import { Button } from "@/components/ui/button"
 import { Trash2 } from "lucide-react"
+
+const MIN_WIDTH = 240
+const MAX_WIDTH = 720
+const DEFAULT_WIDTH = 320
+const STORAGE_KEY = "pageeditor.settingsPanel.width"
 
 export function SettingsPanel() {
   const { actions, selected, isActive } = useEditor((state, query) => {
@@ -15,8 +21,62 @@ export function SettingsPanel() {
     return { selected, isActive: query.getEvent("selected").first() !== undefined }
   })
 
+  const [width, setWidth] = useState(DEFAULT_WIDTH)
+  const dragStartRef = useRef<{ x: number; width: number } | null>(null)
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(STORAGE_KEY))
+    if (saved >= MIN_WIDTH && saved <= MAX_WIDTH) setWidth(saved)
+  }, [])
+
+  const onMouseDown = useCallback((e: React.MouseEvent) => {
+    dragStartRef.current = { x: e.clientX, width }
+    document.body.style.cursor = "col-resize"
+    document.body.style.userSelect = "none"
+  }, [width])
+
+  useEffect(() => {
+    function onMove(e: MouseEvent) {
+      if (!dragStartRef.current) return
+      const delta = dragStartRef.current.x - e.clientX
+      const next = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, dragStartRef.current.width + delta))
+      setWidth(next)
+    }
+    function onUp() {
+      if (!dragStartRef.current) return
+      dragStartRef.current = null
+      document.body.style.cursor = ""
+      document.body.style.userSelect = ""
+      setWidth((w) => {
+        localStorage.setItem(STORAGE_KEY, String(w))
+        return w
+      })
+    }
+    window.addEventListener("mousemove", onMove)
+    window.addEventListener("mouseup", onUp)
+    return () => {
+      window.removeEventListener("mousemove", onMove)
+      window.removeEventListener("mouseup", onUp)
+    }
+  }, [])
+
   return (
-    <aside className="w-64 border-l bg-background overflow-y-auto flex flex-col">
+    <aside
+      className="relative border-l bg-background overflow-y-auto flex flex-col shrink-0"
+      style={{ width }}
+    >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Einstellungs-Breite ändern"
+        onMouseDown={onMouseDown}
+        onDoubleClick={() => {
+          setWidth(DEFAULT_WIDTH)
+          localStorage.setItem(STORAGE_KEY, String(DEFAULT_WIDTH))
+        }}
+        className="absolute left-0 top-0 h-full w-1.5 -translate-x-1/2 cursor-col-resize hover:bg-primary/40 active:bg-primary/60 z-10"
+      />
+
       <div className="p-3 border-b flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
