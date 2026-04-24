@@ -44,6 +44,7 @@
     "react-hook-form": "^7.73.1",
     "resend": "^6.12.2",
     "shadcn": "^4.4.0",
+    "sharp": "^0.34.5",
     "sonner": "^2.0.7",
     "swissqrbill": "^4.3.0",
     "tailwind-merge": "^3.5.0",

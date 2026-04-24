@@ -3,11 +3,13 @@ import { writeFile, mkdir } from "node:fs/promises"
 import path from "node:path"
 import { randomUUID } from "node:crypto"
 import { getServerSession } from "next-auth"
+import sharp from "sharp"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads")
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/svg+xml"])
+const CONVERTIBLE = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"])
 const MAX_BYTES = 10 * 1024 * 1024
 
 export async function GET() {
@@ -27,17 +29,39 @@ export async function POST(req: NextRequest) {
 
   await mkdir(UPLOAD_DIR, { recursive: true })
 
-  const ext = path.extname(file.name) || extFromMime(file.type)
-  const safeName = `${randomUUID()}${ext}`
-  const buffer = Buffer.from(await file.arrayBuffer())
-  await writeFile(path.join(UPLOAD_DIR, safeName), buffer)
+  const input = Buffer.from(await file.arrayBuffer())
+
+  let outputBuffer: Buffer
+  let outputMime: string
+  let outputExt: string
+  let width: number | undefined
+  let height: number | undefined
+
+  if (CONVERTIBLE.has(file.type)) {
+    const pipeline = sharp(input, { animated: false }).rotate()
+    const meta = await pipeline.metadata()
+    width = meta.width
+    height = meta.height
+    outputBuffer = await pipeline.webp({ quality: 82 }).toBuffer()
+    outputMime = "image/webp"
+    outputExt = ".webp"
+  } else {
+    outputBuffer = input
+    outputMime = file.type
+    outputExt = extFromMime(file.type) || path.extname(file.name) || ""
+  }
+
+  const safeName = `${randomUUID()}${outputExt}`
+  await writeFile(path.join(UPLOAD_DIR, safeName), outputBuffer)
 
   const asset = await prisma.mediaAsset.create({
     data: {
       filename: file.name,
       url: `/uploads/${safeName}`,
-      mimeType: file.type,
-      size: file.size,
+      mimeType: outputMime,
+      size: outputBuffer.byteLength,
+      width,
+      height,
     },
   })
 
