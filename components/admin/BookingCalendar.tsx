@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SOURCE_COLORS, SOURCE_LABELS } from "@/lib/channels"
 import type { Booking } from "@prisma/client"
 
 const locales = { de }
@@ -35,13 +36,16 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
   const [date, setDate] = useState<Date>(new Date())
   const [selected, setSelected] = useState<Booking | null>(null)
 
-  const events = bookings.map((b) => ({
-    id: b.id,
-    title: `${b.firstName} ${b.lastName} (${b.guests} Gäste)`,
-    start: new Date(b.checkIn),
-    end: new Date(b.checkOut),
-    resource: b,
-  }))
+  const events = bookings.map((b) => {
+    const prefix = b.source === "DIRECT" ? "" : `[${SOURCE_LABELS[b.source]}] `
+    return {
+      id: b.id,
+      title: `${prefix}${b.firstName} ${b.lastName} (${b.guests} Gäste)`,
+      start: new Date(b.checkIn),
+      end: new Date(b.checkOut),
+      resource: b,
+    }
+  })
 
   return (
     <>
@@ -71,13 +75,21 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
             week: "Woche",
             day: "Tag",
           }}
-          eventPropGetter={(event) => ({
-            style: {
-              backgroundColor: statusColors[(event.resource as Booking).status] ?? "#6366f1",
-              border: "none",
-              borderRadius: "4px",
-            },
-          })}
+          eventPropGetter={(event) => {
+            const b = event.resource as Booking
+            const bg = b.status === "CANCELLED"
+              ? statusColors.CANCELLED
+              : b.status === "PENDING"
+                ? statusColors.PENDING
+                : SOURCE_COLORS[b.source] ?? statusColors.CONFIRMED
+            return {
+              style: {
+                backgroundColor: bg,
+                border: "none",
+                borderRadius: "4px",
+              },
+            }
+          }}
           onSelectEvent={(event) => setSelected(event.resource as Booking)}
         />
       </div>
@@ -121,6 +133,11 @@ export function BookingCalendar({ bookings }: { bookings: Booking[] }) {
                 <span>CHF {selected.totalPrice.toFixed(2)}</span>
                 <span className="text-muted-foreground">Status</span>
                 <Badge>{statusLabels[selected.status]}</Badge>
+                <span className="text-muted-foreground">Quelle</span>
+                <span className="flex items-center gap-2">
+                  <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: SOURCE_COLORS[selected.source] }} />
+                  {SOURCE_LABELS[selected.source]}
+                </span>
               </div>
               {selected.message && (
                 <div>

@@ -27,6 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { SOURCE_COLORS, SOURCE_LABELS } from "@/lib/channels"
 import type { Booking, Invoice } from "@prisma/client"
 
 type BookingWithInvoices = Booking & { invoices: Invoice[] }
@@ -108,6 +109,7 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
+              <TableHead>Quelle</TableHead>
               <TableHead>E-Mail</TableHead>
               <TableHead>Check-in</TableHead>
               <TableHead>Check-out</TableHead>
@@ -122,6 +124,15 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
               <TableRow key={b.id}>
                 <TableCell className="font-medium">
                   {b.firstName} {b.lastName}
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center gap-2 text-xs">
+                    <span
+                      className="inline-block w-2.5 h-2.5 rounded-full"
+                      style={{ background: SOURCE_COLORS[b.source] }}
+                    />
+                    {SOURCE_LABELS[b.source]}
+                  </span>
                 </TableCell>
                 <TableCell>{b.email}</TableCell>
                 <TableCell>{b.checkIn.toLocaleDateString("de-CH")}</TableCell>
@@ -182,7 +193,7 @@ export function BookingsTable({ bookings }: { bookings: BookingWithInvoices[] })
             ))}
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                   Keine Buchungen gefunden
                 </TableCell>
               </TableRow>

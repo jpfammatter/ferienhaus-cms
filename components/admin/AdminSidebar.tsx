@@ -14,6 +14,7 @@ import {
   LogOut,
   Home,
   Image as ImageIcon,
+  Plug,
   Settings as SettingsIcon,
 } from "lucide-react"
 
@@ -23,6 +24,7 @@ const navItems = [
   { href: "/admin/media", label: "Medien", icon: ImageIcon },
   { href: "/admin/bookings", label: "Buchungen", icon: BookOpen },
   { href: "/admin/calendar", label: "Kalender", icon: CalendarDays },
+  { href: "/admin/channels", label: "Channels", icon: Plug },
   { href: "/admin/invoices", label: "Rechnungen", icon: FileText },
   { href: "/admin/settings", label: "Einstellungen", icon: SettingsIcon },
 ]

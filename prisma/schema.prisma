@@ -33,7 +33,41 @@ model Booking {
   status     BookingStatus @default(PENDING)
   message    String?
   createdAt  DateTime      @default(now())
+  source     BookingSource @default(DIRECT)
+  externalId String?
+  channelId  String?
+  channel    ChannelConfig? @relation(fields: [channelId], references: [id])
   invoices   Invoice[]
+
+  @@unique([channelId, externalId])
+}
+
+enum BookingSource {
+  DIRECT
+  AIRBNB
+  BOOKING
+  VRBO
+  SMOOBU
+  HOSTAWAY
+  HOSTEX
+  LODGIFY
+  OTHER
+}
+
+model ChannelConfig {
+  id         String         @id @default(cuid())
+  name       String
+  source     BookingSource
+  apiKey     String?
+  apiSecret  String?
+  baseUrl    String?
+  listingId  String?
+  enabled    Boolean        @default(true)
+  lastSyncAt DateTime?
+  lastError  String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  bookings   Booking[]
 }
 
 model Invoice {
