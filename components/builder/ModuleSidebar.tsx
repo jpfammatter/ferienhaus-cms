@@ -12,19 +12,21 @@ import {
   HeroModule,
   InfoBoxModule,
   SectionModule,
+  TestimonialsModule,
 } from "./modules"
 
 const modules = [
   { label: "Hero", emoji: "🏠", component: HeroModule },
   { label: "Section (Bild+Text)", emoji: "📰", component: SectionModule },
+  { label: "Feature-Reihe", emoji: "✨", component: InfoBoxModule },
+  { label: "Galerie", emoji: "🎠", component: SliderModule },
+  { label: "Bewertungen", emoji: "⭐", component: TestimonialsModule },
   { label: "Text", emoji: "📝", component: TextModule },
   { label: "Bild", emoji: "🖼️", component: ImageModule },
-  { label: "Slider", emoji: "🎠", component: SliderModule },
   { label: "Liste", emoji: "📋", component: ListModule },
   { label: "Google Maps", emoji: "🗺️", component: MapsModule },
   { label: "Preis-Rechner", emoji: "🧮", component: PriceCalculatorModule },
   { label: "Kontaktformular", emoji: "📬", component: ContactFormModule },
-  { label: "Feature-Reihe", emoji: "✨", component: InfoBoxModule },
 ]
 
 export function ModuleSidebar() {

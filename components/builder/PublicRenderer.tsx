@@ -9,6 +9,7 @@ import {
   HeroModuleView,
   InfoBoxModuleView,
   SectionModuleView,
+  TestimonialsModuleView,
 } from "./modules"
 
 type CraftNode = {
@@ -31,6 +32,7 @@ const componentMap: Record<string, React.ComponentType<Record<string, unknown>>>
   ContactFormModule: ContactFormModuleView as unknown as React.ComponentType<Record<string, unknown>>,
   InfoBoxModule: InfoBoxModuleView as unknown as React.ComponentType<Record<string, unknown>>,
   SectionModule: SectionModuleView as unknown as React.ComponentType<Record<string, unknown>>,
+  TestimonialsModule: TestimonialsModuleView as unknown as React.ComponentType<Record<string, unknown>>,
 }
 
 function renderNode(nodeId: string, state: CraftState): React.ReactNode {

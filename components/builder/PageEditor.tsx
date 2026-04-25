@@ -18,6 +18,7 @@ import {
   HeroModule,
   InfoBoxModule,
   SectionModule,
+  TestimonialsModule,
 } from "./modules"
 import { SettingsPanel } from "./SettingsPanel"
 import { ModuleSidebar } from "./ModuleSidebar"
@@ -35,6 +36,7 @@ const resolver = {
   HeroModule,
   InfoBoxModule,
   SectionModule,
+  TestimonialsModule,
 }
 
 function ContentLoader({ locale }: { locale: string }) {
