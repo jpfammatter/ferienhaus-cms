@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useCallback, useMemo } from "react"
+import { useEffect, useRef, useCallback } from "react"
 import { useEditor, useNode } from "@craftjs/core"
 import { createPortal } from "react-dom"
 import { ArrowDown, ArrowUp, Move, Trash2 } from "lucide-react"
@@ -63,11 +63,7 @@ export function RenderNode({ render }: { render: React.ReactElement }) {
     }
   }, [isActive, dom, updatePosition])
 
-  const siblings = useMemo(() => {
-    if (!parent) return []
-    return query.node(parent).get().data.nodes
-  }, [parent, query, isActive])
-
+  const siblings: string[] = parent ? query.node(parent).get().data.nodes : []
   const myIndex = siblings.indexOf(id)
   const canMoveUp = myIndex > 0
   const canMoveDown = myIndex >= 0 && myIndex < siblings.length - 1
@@ -88,6 +84,9 @@ export function RenderNode({ render }: { render: React.ReactElement }) {
         createPortal(
           <div
             ref={rootRef}
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             className="fixed z-[9999] flex items-center gap-1 rounded-md bg-slate-900 text-white shadow-lg pointer-events-auto"
             style={{ top: 0, left: 0 }}
           >
