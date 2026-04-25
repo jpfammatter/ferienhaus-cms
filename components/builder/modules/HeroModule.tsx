@@ -3,45 +3,91 @@
 import { useNode } from "@craftjs/core"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
 import { ImagePicker } from "../ImagePicker"
 
 interface HeroModuleProps {
   backgroundImage?: string
+  eyebrow?: string
   title?: string
   subtitle?: string
-  ctaText?: string
-  ctaLink?: string
+  primaryCtaText?: string
+  primaryCtaLink?: string
+  secondaryCtaText?: string
+  secondaryCtaLink?: string
 }
 
-export function HeroModuleView({
-  backgroundImage = "https://placehold.co/1920x600",
-  title = "Willkommen in unserem Ferienhaus",
-  subtitle = "Entspannung pur in idyllischer Lage",
-  ctaText = "Verfügbarkeit prüfen",
-  ctaLink = "#buchung",
-}: HeroModuleProps) {
+const DEFAULTS: Required<HeroModuleProps> = {
+  backgroundImage: "https://placehold.co/1920x1200",
+  eyebrow: "CHALET IM SCHWEIZER ALPENRAUM",
+  title: "Chalet Silberdistel",
+  subtitle:
+    "Ein authentisches Bergchalet mit Panorama auf die Walliser 4000er. Natur, Komfort und Stille.",
+  primaryCtaText: "Verfügbarkeit prüfen",
+  primaryCtaLink: "#buchung",
+  secondaryCtaText: "Mehr erfahren",
+  secondaryCtaLink: "#erlebnis",
+}
+
+export function HeroModuleView(props: HeroModuleProps) {
+  const {
+    backgroundImage,
+    eyebrow,
+    title,
+    subtitle,
+    primaryCtaText,
+    primaryCtaLink,
+    secondaryCtaText,
+    secondaryCtaLink,
+  } = { ...DEFAULTS, ...props }
+
   return (
-    <div
-      className="relative w-full min-h-[500px] flex items-center justify-center text-center overflow-hidden"
+    <section
+      className="relative w-full min-h-[88vh] flex items-end overflow-hidden"
       style={{
         backgroundImage: `url(${backgroundImage})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
-      <div className="relative z-10 px-6 py-24 md:py-32 text-white">
-        <h1 className="text-4xl md:text-6xl font-bold mb-4 drop-shadow-md tracking-tight">{title}</h1>
-        <p className="text-xl md:text-2xl mb-8 drop-shadow-sm text-gray-100">{subtitle}</p>
-        <a
-          href={ctaLink}
-          className="inline-flex items-center justify-center rounded-lg border border-transparent bg-primary px-8 py-3 text-base font-bold text-primary-foreground transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg hover:shadow-primary/50 hover:bg-primary/90"
+      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/70" />
+
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 md:px-10 pb-20 md:pb-28 text-white">
+        {eyebrow && (
+          <p className="mb-5 text-[11px] md:text-xs tracking-[0.25em] uppercase text-white/80">
+            {eyebrow}
+          </p>
+        )}
+        <h1
+          className="text-5xl md:text-7xl lg:text-8xl tracking-tight leading-[1.05] mb-6 max-w-4xl"
+          style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
         >
-          {ctaText}
-        </a>
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="text-lg md:text-xl text-white/90 max-w-xl mb-10 leading-relaxed">
+            {subtitle}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          {primaryCtaText && (
+            <a
+              href={primaryCtaLink}
+              className="inline-flex items-center justify-center rounded-full bg-white text-slate-900 px-7 py-3.5 text-sm font-medium tracking-wide hover:bg-white/90 transition-all"
+            >
+              {primaryCtaText}
+            </a>
+          )}
+          {secondaryCtaText && (
+            <a
+              href={secondaryCtaLink}
+              className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/5 backdrop-blur-sm text-white px-7 py-3.5 text-sm font-medium tracking-wide hover:bg-white/15 transition-all"
+            >
+              {secondaryCtaText}
+            </a>
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -67,6 +113,10 @@ function HeroModuleSettings() {
         />
       </div>
       <div>
+        <Label>Eyebrow / Kategorie</Label>
+        <Input value={props.eyebrow ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.eyebrow = e.target.value))} />
+      </div>
+      <div>
         <Label>Überschrift</Label>
         <Input value={props.title ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.title = e.target.value))} />
       </div>
@@ -75,12 +125,20 @@ function HeroModuleSettings() {
         <Input value={props.subtitle ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.subtitle = e.target.value))} />
       </div>
       <div>
-        <Label>Button Text</Label>
-        <Input value={props.ctaText ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.ctaText = e.target.value))} />
+        <Label>Primär-Button Text</Label>
+        <Input value={props.primaryCtaText ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.primaryCtaText = e.target.value))} />
       </div>
       <div>
-        <Label>Button Link</Label>
-        <Input value={props.ctaLink ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.ctaLink = e.target.value))} />
+        <Label>Primär-Button Link</Label>
+        <Input value={props.primaryCtaLink ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.primaryCtaLink = e.target.value))} />
+      </div>
+      <div>
+        <Label>Sekundär-Button Text</Label>
+        <Input value={props.secondaryCtaText ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.secondaryCtaText = e.target.value))} />
+      </div>
+      <div>
+        <Label>Sekundär-Button Link</Label>
+        <Input value={props.secondaryCtaLink ?? ""} onChange={(e) => setProp((p: HeroModuleProps) => (p.secondaryCtaLink = e.target.value))} />
       </div>
     </div>
   )
@@ -88,12 +146,6 @@ function HeroModuleSettings() {
 
 HeroModule.craft = {
   displayName: "Hero",
-  props: {
-    backgroundImage: "https://placehold.co/1920x600",
-    title: "Willkommen in unserem Ferienhaus",
-    subtitle: "Entspannung pur in idyllischer Lage",
-    ctaText: "Verfügbarkeit prüfen",
-    ctaLink: "#buchung",
-  },
+  props: DEFAULTS,
   related: { settings: HeroModuleSettings },
 }
