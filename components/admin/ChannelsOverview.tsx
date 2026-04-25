@@ -155,7 +155,7 @@ export function ChannelsOverview({
                     : `Credentials: ${Object.keys(p.credentials).join(", ")}`}
                 </p>
                 <div className="flex gap-2 pt-2">
-                  <Button render={<Link href={`/admin/channels/${p.id}`} />} size="sm" variant="outline">
+                  <Button nativeButton={false} render={<Link href={`/admin/channels/${p.id}`} />} size="sm" variant="outline">
                     <Settings className="h-4 w-4 mr-2" />
                     Einstellungen
                   </Button>
@@ -176,10 +176,10 @@ export function ChannelsOverview({
       <div className="mt-10 border-t pt-6">
         <h2 className="font-semibold mb-3">Inhalte, die an alle Plattformen gesendet werden</h2>
         <div className="flex gap-3">
-          <Button render={<Link href="/admin/channels/listing" />} variant="outline">
+          <Button nativeButton={false} render={<Link href="/admin/channels/listing" />} variant="outline">
             Listing-Daten (Texte, Bilder, Ausstattung)
           </Button>
-          <Button render={<Link href="/admin/channels/pricing" />} variant="outline">
+          <Button nativeButton={false} render={<Link href="/admin/channels/pricing" />} variant="outline">
             Preiskonfiguration
           </Button>
         </div>

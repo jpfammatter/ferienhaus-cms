@@ -89,7 +89,7 @@ export function PlatformConfigClient({ initial }: Props) {
       <Toaster />
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button render={<Link href="/admin/channels" />} size="sm" variant="ghost">
+          <Button nativeButton={false} render={<Link href="/admin/channels" />} size="sm" variant="ghost">
             <ArrowLeft className="h-4 w-4 mr-1" /> Zurück
           </Button>
           <h1 className="text-2xl font-bold">{p.name}</h1>
