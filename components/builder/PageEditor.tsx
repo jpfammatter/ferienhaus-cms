@@ -17,6 +17,7 @@ import {
   ContactFormModule,
   HeroModule,
   InfoBoxModule,
+  SectionModule,
 } from "./modules"
 import { SettingsPanel } from "./SettingsPanel"
 import { ModuleSidebar } from "./ModuleSidebar"
@@ -33,6 +34,7 @@ const resolver = {
   ContactFormModule,
   HeroModule,
   InfoBoxModule,
+  SectionModule,
 }
 
 function ContentLoader({ locale }: { locale: string }) {

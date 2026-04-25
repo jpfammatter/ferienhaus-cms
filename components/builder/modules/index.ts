@@ -7,3 +7,4 @@ export { PriceCalculatorModule, PriceCalculatorModuleView } from "./PriceCalcula
 export { ContactFormModule, ContactFormModuleView } from "./ContactFormModule"
 export { HeroModule, HeroModuleView } from "./HeroModule"
 export { InfoBoxModule, InfoBoxModuleView } from "./InfoBoxModule"
+export { SectionModule, SectionModuleView } from "./SectionModule"
