@@ -7,12 +7,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { format } from "date-fns"
 import { de } from "date-fns/locale"
-import { CalendarIcon } from "lucide-react"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { CalendarIcon, Phone, Mail, MapPin } from "lucide-react"
+import { buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
@@ -43,22 +42,43 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 interface ContactFormModuleProps {
-  title?: string
+  eyebrow?: string
+  heading?: string
+  body?: string
   pricePerNight?: number
+  anchorId?: string
 }
 
-export function ContactFormModuleView({
-  title = "Buchungsanfrage",
-  pricePerNight = 150,
-}: ContactFormModuleProps) {
+const DEFAULTS: Required<ContactFormModuleProps> = {
+  eyebrow: "ANFRAGE",
+  heading: "Jetzt unverbindlich anfragen",
+  body: "Erzählen Sie uns von Ihrem Wunschaufenthalt — wir melden uns innerhalb von 24 Stunden mit einem persönlichen Angebot bei Ihnen.",
+  pricePerNight: 150,
+  anchorId: "buchung",
+}
+
+type Settings = {
+  bookingMode?: "FLEXIBLE" | "WEEKLY"
+  weeklyCheckInDay?: number
+  contactPhone?: string
+  contactEmail?: string
+  ownerStreet?: string
+  ownerZip?: string
+  ownerCity?: string
+}
+
+export function ContactFormModuleView(props: ContactFormModuleProps) {
+  const { eyebrow, heading, body, pricePerNight, anchorId } = { ...DEFAULTS, ...props }
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
-  const [unavailableDates, setUnavailableDates] = useState<{checkIn: Date, checkOut: Date}[]>([])
-  const [bookingMode, setBookingMode] = useState<"FLEXIBLE" | "WEEKLY">("FLEXIBLE")
-  const [weeklyCheckInDay, setWeeklyCheckInDay] = useState<number>(6)
+  const [unavailableDates, setUnavailableDates] = useState<{ checkIn: Date; checkOut: Date }[]>([])
+  const [settings, setSettings] = useState<Settings>({})
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const bookingMode = settings.bookingMode ?? "FLEXIBLE"
+  const weeklyCheckInDay = settings.weeklyCheckInDay ?? 6
+
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(schema) as any,
     defaultValues: { guests: 2 },
   })
@@ -71,10 +91,8 @@ export function ContactFormModuleView({
       .then((data) => {
         if (Array.isArray(data)) {
           setUnavailableDates(
-            data.map((d: any) => ({
-              checkIn: new Date(d.checkIn),
-              checkOut: new Date(d.checkOut),
-            }))
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            data.map((d: any) => ({ checkIn: new Date(d.checkIn), checkOut: new Date(d.checkOut) })),
           )
         }
       })
@@ -82,10 +100,7 @@ export function ContactFormModuleView({
 
     fetch("/api/settings")
       .then((r) => r.json())
-      .then((s) => {
-        if (s?.bookingMode) setBookingMode(s.bookingMode)
-        if (typeof s?.weeklyCheckInDay === "number") setWeeklyCheckInDay(s.weeklyCheckInDay)
-      })
+      .then((s) => setSettings(s ?? {}))
       .catch(() => {})
   }, [])
 
@@ -103,16 +118,10 @@ export function ContactFormModuleView({
     if (date < today) return true
     if (bookingMode === "WEEKLY") {
       if (date.getDay() !== weeklyCheckInDay) return true
-      if (checkInValue) {
-        const ci = new Date(checkInValue)
-        if (date <= ci) return true
-      }
+      if (checkInValue && date <= new Date(checkInValue)) return true
       return false
     }
-    if (checkInValue) {
-      const ci = new Date(checkInValue)
-      if (date <= ci) return true
-    }
+    if (checkInValue && date <= new Date(checkInValue)) return true
     return unavailableDates.some((range) => date >= range.checkIn && date < range.checkOut)
   }
 
@@ -127,10 +136,7 @@ export function ContactFormModuleView({
       weeklyCheckInDay,
       minNights: 1,
     })
-    if (ruleError) {
-      setError(ruleError)
-      return
-    }
+    if (ruleError) { setError(ruleError); return }
 
     const nights = Math.max(0, Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24)))
     const totalPrice = nights * pricePerNight
@@ -146,138 +152,192 @@ export function ContactFormModuleView({
     } else {
       try {
         const errorData = await res.json()
-        if (errorData.error && typeof errorData.error === "string") {
-          setError(errorData.error)
-        } else {
-          setError("Fehler beim Senden. Bitte versuchen Sie es erneut.")
-        }
+        setError(typeof errorData.error === "string" ? errorData.error : "Fehler beim Senden. Bitte versuchen Sie es erneut.")
       } catch {
         setError("Fehler beim Senden. Bitte versuchen Sie es erneut.")
       }
     }
   }
 
+  const cityLine = [settings.ownerZip, settings.ownerCity].filter(Boolean).join(" ")
+  const addressLine = [settings.ownerStreet, cityLine].filter(Boolean).join(", ")
+
   return (
-    <Card id="buchung" className="max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {success ? (
-          <div className="text-green-600 font-medium py-4 text-center">
-            ✓ Ihre Anfrage wurde erfolgreich gesendet! Wir melden uns bald bei Ihnen.
+    <section id={anchorId} className="w-full py-20 md:py-28 bg-white">
+      <div className="max-w-6xl mx-auto px-6 md:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5">
+            {eyebrow && (
+              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-4">
+                {eyebrow}
+              </p>
+            )}
+            {heading && (
+              <h2
+                className="text-3xl md:text-5xl text-slate-900 tracking-tight leading-[1.15] mb-6"
+                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
+              >
+                {heading}
+              </h2>
+            )}
+            {body && (
+              <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-8 whitespace-pre-line">
+                {body}
+              </p>
+            )}
+            <ul className="space-y-4">
+              {settings.contactPhone && (
+                <li className="flex items-start gap-3 text-sm">
+                  <Phone className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" strokeWidth={1.4} />
+                  <a href={`tel:${settings.contactPhone.replace(/\s/g, "")}`} className="text-slate-700 hover:text-slate-950">
+                    {settings.contactPhone}
+                  </a>
+                </li>
+              )}
+              {settings.contactEmail && (
+                <li className="flex items-start gap-3 text-sm">
+                  <Mail className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" strokeWidth={1.4} />
+                  <a href={`mailto:${settings.contactEmail}`} className="text-slate-700 hover:text-slate-950">
+                    {settings.contactEmail}
+                  </a>
+                </li>
+              )}
+              {addressLine && (
+                <li className="flex items-start gap-3 text-sm">
+                  <MapPin className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" strokeWidth={1.4} />
+                  <span className="text-slate-700">{addressLine}</span>
+                </li>
+              )}
+            </ul>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Vorname</Label>
-                <Input {...register("firstName")} />
-                {errors.firstName && <p className="text-xs text-destructive mt-1">{errors.firstName.message}</p>}
-              </div>
-              <div>
-                <Label>Nachname</Label>
-                <Input {...register("lastName")} />
-                {errors.lastName && <p className="text-xs text-destructive mt-1">{errors.lastName.message}</p>}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>E-Mail</Label>
-                <Input type="email" {...register("email")} />
-                {errors.email && <p className="text-xs text-destructive mt-1">{errors.email.message}</p>}
-              </div>
-              <div>
-                <Label>Telefon (optional)</Label>
-                <Input {...register("phone")} />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col">
-                <Label className="mb-2">Anreise</Label>
-                <Popover>
-                  <PopoverTrigger
-                    type="button"
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "w-full justify-start text-left font-normal border-[#dddddd]",
-                      !checkInValue && "text-muted-foreground"
-                    )}
+
+          <div className="lg:col-span-7">
+            <div className="rounded-2xl bg-stone-50 p-7 md:p-9">
+              {success ? (
+                <div className="py-12 text-center">
+                  <p className="text-2xl mb-2" style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}>
+                    Vielen Dank!
+                  </p>
+                  <p className="text-slate-600">
+                    Ihre Anfrage ist eingegangen. Wir melden uns innerhalb von 24 Stunden bei Ihnen.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-xs uppercase tracking-wider text-slate-500">Vorname</Label>
+                      <Input className="mt-1.5 bg-white" {...register("firstName")} />
+                      {errors.firstName && <p className="text-xs text-destructive mt-1">{errors.firstName.message}</p>}
+                    </div>
+                    <div>
+                      <Label className="text-xs uppercase tracking-wider text-slate-500">Nachname</Label>
+                      <Input className="mt-1.5 bg-white" {...register("lastName")} />
+                      {errors.lastName && <p className="text-xs text-destructive mt-1">{errors.lastName.message}</p>}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-xs uppercase tracking-wider text-slate-500">E-Mail</Label>
+                      <Input type="email" className="mt-1.5 bg-white" {...register("email")} />
+                      {errors.email && <p className="text-xs text-destructive mt-1">{errors.email.message}</p>}
+                    </div>
+                    <div>
+                      <Label className="text-xs uppercase tracking-wider text-slate-500">Telefon</Label>
+                      <Input className="mt-1.5 bg-white" {...register("phone")} />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col">
+                      <Label className="text-xs uppercase tracking-wider text-slate-500 mb-1.5">Anreise</Label>
+                      <Popover>
+                        <PopoverTrigger
+                          type="button"
+                          className={cn(
+                            buttonVariants({ variant: "outline" }),
+                            "w-full justify-start text-left font-normal bg-white",
+                            !checkInValue && "text-muted-foreground",
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {checkInValue ? format(new Date(checkInValue), "PPP", { locale: de }) : <span>Datum</span>}
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={checkInValue ? new Date(checkInValue) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+                                setValue("checkIn", localDate.toISOString().split("T")[0], { shouldValidate: true })
+                              } else {
+                                setValue("checkIn", "", { shouldValidate: true })
+                              }
+                            }}
+                            disabled={isCheckInUnavailable}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      {errors.checkIn && <p className="text-xs text-destructive mt-1">{errors.checkIn.message}</p>}
+                    </div>
+                    <div className="flex flex-col">
+                      <Label className="text-xs uppercase tracking-wider text-slate-500 mb-1.5">Abreise</Label>
+                      <Popover>
+                        <PopoverTrigger
+                          type="button"
+                          className={cn(
+                            buttonVariants({ variant: "outline" }),
+                            "w-full justify-start text-left font-normal bg-white",
+                            !checkOutValue && "text-muted-foreground",
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {checkOutValue ? format(new Date(checkOutValue), "PPP", { locale: de }) : <span>Datum</span>}
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={checkOutValue ? new Date(checkOutValue) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+                                setValue("checkOut", localDate.toISOString().split("T")[0], { shouldValidate: true })
+                              } else {
+                                setValue("checkOut", "", { shouldValidate: true })
+                              }
+                            }}
+                            disabled={isCheckOutUnavailable}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      {errors.checkOut && <p className="text-xs text-destructive mt-1">{errors.checkOut.message}</p>}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider text-slate-500">Anzahl Gäste</Label>
+                    <Input type="number" min={1} className="mt-1.5 bg-white" {...register("guests")} />
+                  </div>
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider text-slate-500">Nachricht (optional)</Label>
+                    <Textarea rows={4} className="mt-1.5 bg-white" {...register("message")} />
+                  </div>
+                  {error && <p className="text-sm text-destructive">{error}</p>}
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full inline-flex items-center justify-center rounded-full bg-slate-900 text-white px-6 py-3.5 text-sm font-medium tracking-wide hover:bg-slate-800 transition-colors disabled:opacity-50"
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {checkInValue ? format(new Date(checkInValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={checkInValue ? new Date(checkInValue) : undefined}
-                      onSelect={(date) => {
-                        if (date) {
-                          const offset = date.getTimezoneOffset()
-                          const localDate = new Date(date.getTime() - (offset*60*1000))
-                          setValue("checkIn", localDate.toISOString().split('T')[0], { shouldValidate: true })
-                        } else {
-                          setValue("checkIn", "", { shouldValidate: true })
-                        }
-                      }}
-                      disabled={isCheckInUnavailable}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                {errors.checkIn && <p className="text-xs text-destructive mt-1">{errors.checkIn.message}</p>}
-              </div>
-              <div className="flex flex-col">
-                <Label className="mb-2">Abreise</Label>
-                <Popover>
-                  <PopoverTrigger
-                    type="button"
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "w-full justify-start text-left font-normal border-[#dddddd]",
-                      !checkOutValue && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {checkOutValue ? format(new Date(checkOutValue), "PPP", { locale: de }) : <span>Datum wählen</span>}
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={checkOutValue ? new Date(checkOutValue) : undefined}
-                      onSelect={(date) => {
-                        if (date) {
-                          const offset = date.getTimezoneOffset()
-                          const localDate = new Date(date.getTime() - (offset*60*1000))
-                          setValue("checkOut", localDate.toISOString().split('T')[0], { shouldValidate: true })
-                        } else {
-                          setValue("checkOut", "", { shouldValidate: true })
-                        }
-                      }}
-                      disabled={isCheckOutUnavailable}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                {errors.checkOut && <p className="text-xs text-destructive mt-1">{errors.checkOut.message}</p>}
-              </div>
+                    {isSubmitting ? "Wird gesendet..." : "Anfrage senden"}
+                  </button>
+                </form>
+              )}
             </div>
-            <div>
-              <Label>Anzahl Gäste</Label>
-              <Input type="number" min={1} {...register("guests")} />
-            </div>
-            <div>
-              <Label>Nachricht (optional)</Label>
-              <Textarea rows={4} {...register("message")} />
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Wird gesendet..." : "Anfrage senden"}
-            </Button>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -296,19 +356,38 @@ function ContactFormSettings() {
   return (
     <div className="space-y-4 p-4">
       <div>
-        <Label>Titel</Label>
-        <Input value={props.title ?? ""} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.title = e.target.value))} />
+        <Label>Eyebrow</Label>
+        <Input value={props.eyebrow ?? ""} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.eyebrow = e.target.value))} />
+      </div>
+      <div>
+        <Label>Überschrift</Label>
+        <Input value={props.heading ?? ""} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.heading = e.target.value))} />
+      </div>
+      <div>
+        <Label>Text</Label>
+        <Textarea rows={4} value={props.body ?? ""} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.body = e.target.value))} />
       </div>
       <div>
         <Label>Preis pro Nacht (für Berechnung)</Label>
-        <Input type="number" value={props.pricePerNight ?? 150} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.pricePerNight = Number(e.target.value)))} />
+        <Input
+          type="number"
+          value={props.pricePerNight ?? 150}
+          onChange={(e) => setProp((p: ContactFormModuleProps) => (p.pricePerNight = Number(e.target.value)))}
+        />
       </div>
+      <div>
+        <Label>Anker-ID</Label>
+        <Input value={props.anchorId ?? ""} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.anchorId = e.target.value))} />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Telefon, E-Mail und Adresse werden aus den Einstellungen (Tab Kontakt / Zahlung) gezogen.
+      </p>
     </div>
   )
 }
 
 ContactFormModule.craft = {
   displayName: "Kontaktformular",
-  props: { title: "Buchungsanfrage", pricePerNight: 150 },
+  props: DEFAULTS,
   related: { settings: ContactFormSettings },
 }
