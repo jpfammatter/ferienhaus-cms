@@ -160,6 +160,16 @@
     min-height: 240px;
     max-height: 65vh;
   }
+
+  /* Page-Editor: Hover- und Auswahl-Outline */
+  .craft-node-hover {
+    outline: 1px dashed rgba(15, 23, 42, 0.4);
+    outline-offset: -1px;
+  }
+  .craft-node-active {
+    outline: 2px solid #0f172a;
+    outline-offset: -2px;
+  }
   .rich-text-editor .ck.ck-toolbar {
     flex-wrap: wrap;
   }

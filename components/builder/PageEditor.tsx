@@ -22,6 +22,7 @@ import {
 } from "./modules"
 import { SettingsPanel } from "./SettingsPanel"
 import { ModuleSidebar } from "./ModuleSidebar"
+import { RenderNode } from "./RenderNode"
 import { Toaster } from "sonner"
 
 const resolver = {
@@ -96,7 +97,15 @@ export function PageEditor() {
   return (
     <div className="flex flex-col h-screen">
       <Toaster />
-      <Editor resolver={resolver}>
+      <Editor
+        resolver={resolver}
+        onRender={RenderNode}
+        indicator={{
+          success: "#0f172a",
+          error: "#ef4444",
+          thickness: 4,
+        }}
+      >
         <div className="flex items-center justify-between px-6 py-3 border-b bg-background">
           <div className="flex items-center gap-4">
             <h1 className="font-bold text-lg flex items-center gap-2">
