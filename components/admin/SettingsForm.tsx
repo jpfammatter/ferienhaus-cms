@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
 import { WEEKDAYS_DE } from "@/lib/bookingRules"
 import type { Settings } from "@prisma/client"
 
@@ -56,6 +57,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           <TabsTrigger value="contact">Kontakt</TabsTrigger>
           <TabsTrigger value="payment">Zahlung / QR</TabsTrigger>
           <TabsTrigger value="theme">Theme</TabsTrigger>
+          <TabsTrigger value="features">Features</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general">
@@ -211,6 +213,27 @@ export function SettingsForm({ initial }: { initial: Settings }) {
                 Farben können als CSS-Wert eingegeben werden (oklch, hex, hsl, rgb).
                 Die Eingabe via Color-Picker setzt automatisch einen Hex-Wert.
               </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="features">
+          <Card>
+            <CardHeader><CardTitle>Features</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <Label className="text-base">Channel Manager</Label>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-md">
+                    Verbinde externe Buchungsplattformen (Airbnb, Booking.com, VRBO).
+                    Wenn deaktiviert: Channels-Bereich, Auto-Sync und Konflikt-Warnungen sind ausgeblendet.
+                  </p>
+                </div>
+                <Switch
+                  checked={form.channelsEnabled}
+                  onCheckedChange={(v) => set("channelsEnabled", v)}
+                />
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

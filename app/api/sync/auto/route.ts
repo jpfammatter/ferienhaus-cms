@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { getSettings } from "@/lib/settings"
 import { runSync } from "@/lib/sync"
 
 export async function POST(req: NextRequest) {
@@ -17,6 +18,11 @@ async function handle(req: NextRequest) {
   const auth = req.headers.get("authorization")
   if (auth !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  }
+
+  const settings = await getSettings()
+  if (!settings.channelsEnabled) {
+    return NextResponse.json({ skipped: "channels-disabled", ran: 0, results: [] })
   }
 
   const now = new Date()

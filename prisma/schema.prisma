@@ -163,6 +163,7 @@ model Settings {
   headerCtaLink     String      @default("#buchung")
   footerDescription String      @default("")
   footerCopyright   String      @default("")
+  channelsEnabled   Boolean     @default(false)
   updatedAt         DateTime    @updatedAt
 }
 

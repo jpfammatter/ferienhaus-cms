@@ -1,9 +1,11 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import { getSettings } from "@/lib/settings"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { BookOpen, CalendarDays, TrendingUp, AlertCircle, AlertTriangle } from "lucide-react"
 
 export default async function AdminDashboard() {
+  const settings = await getSettings()
   const now = new Date()
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
@@ -45,7 +47,7 @@ export default async function AdminDashboard() {
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
 
-      {conflictCount > 0 && (
+      {settings.channelsEnabled && conflictCount > 0 && (
         <Link
           href="/admin/bookings?status=CONFLICT"
           className="mb-6 flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-destructive hover:bg-destructive/15 transition-colors"

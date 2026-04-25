@@ -18,19 +18,25 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react"
 
-const navItems = [
+const baseNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/editor", label: "Page Editor", icon: Pencil },
   { href: "/admin/media", label: "Medien", icon: ImageIcon },
   { href: "/admin/bookings", label: "Buchungen", icon: BookOpen },
   { href: "/admin/calendar", label: "Kalender", icon: CalendarDays },
-  { href: "/admin/channels", label: "Channels", icon: Plug },
   { href: "/admin/invoices", label: "Rechnungen", icon: FileText },
   { href: "/admin/settings", label: "Einstellungen", icon: SettingsIcon },
 ]
 
-export function AdminSidebar() {
+export function AdminSidebar({ channelsEnabled = false }: { channelsEnabled?: boolean }) {
   const pathname = usePathname()
+  const navItems = channelsEnabled
+    ? [
+        ...baseNavItems.slice(0, 5),
+        { href: "/admin/channels", label: "Channels", icon: Plug },
+        ...baseNavItems.slice(5),
+      ]
+    : baseNavItems
 
   return (
     <aside className="w-64 min-h-screen bg-card border-r flex flex-col">
