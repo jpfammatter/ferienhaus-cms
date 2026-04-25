@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <ThemeStyle />
       </head>
-      <body className="min-h-screen bg-background font-sans font-medium antialiased text-[#222222]">
+      <body suppressHydrationWarning className="min-h-screen bg-background font-sans font-medium antialiased text-[#222222]">
         {children}
       </body>
     </html>
