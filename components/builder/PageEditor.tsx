@@ -127,8 +127,8 @@ export function PageEditor() {
         <div className="flex flex-1 overflow-hidden">
           <ModuleSidebar />
 
-          <div className="flex-1 overflow-auto bg-muted/30 p-8">
-            <div className="min-h-full bg-white rounded-lg shadow-sm max-w-5xl mx-auto">
+          <div className="flex-1 overflow-auto bg-muted/30">
+            <div className="min-h-full bg-white shadow-sm">
               <Frame>
                 <Element is={RootContainer} canvas>
                   <HeroModule />
