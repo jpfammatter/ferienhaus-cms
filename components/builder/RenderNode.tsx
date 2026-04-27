@@ -119,7 +119,11 @@ export function RenderNode({ render }: { render: React.ReactElement }) {
             </button>
             {deletable && (
               <button
-                onClick={() => actions.delete(id)}
+                onClick={() => {
+                  if (!query.node(id).isDeletable()) return
+                  actions.selectNode()
+                  actions.delete(id)
+                }}
                 className="px-2 py-1.5 hover:bg-red-500/30 text-red-300 transition-colors"
                 title="Löschen"
               >
