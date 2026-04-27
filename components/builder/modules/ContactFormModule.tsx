@@ -163,62 +163,73 @@ export function ContactFormModuleView(props: ContactFormModuleProps) {
   const addressLine = [settings.ownerStreet, cityLine].filter(Boolean).join(", ")
 
   return (
-    <section id={anchorId} className="w-full py-20 md:py-28 bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section id={anchorId} className="public-section public-section--white">
+      <div className="public-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5">
-            {eyebrow && (
-              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-4">
-                {eyebrow}
-              </p>
-            )}
+            {eyebrow && <p className="public-eyebrow mb-4">{eyebrow}</p>}
             {heading && (
-              <h2
-                className="text-3xl md:text-5xl text-slate-900 tracking-tight leading-[1.15] mb-6"
-                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-              >
-                {heading}
-              </h2>
+              <h2 className="public-heading public-heading--section mb-6">{heading}</h2>
             )}
             {body && (
-              <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-8 whitespace-pre-line">
-                {body}
-              </p>
+              <p className="public-body mb-8 whitespace-pre-line">{body}</p>
             )}
             <ul className="space-y-4">
               {settings.contactPhone && (
                 <li className="flex items-start gap-3 text-sm">
-                  <Phone className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" strokeWidth={1.4} />
-                  <a href={`tel:${settings.contactPhone.replace(/\s/g, "")}`} className="text-slate-700 hover:text-slate-950">
+                  <Phone
+                    className="h-5 w-5 mt-0.5 shrink-0"
+                    style={{ color: "var(--public-text-soft)" }}
+                    strokeWidth={1.4}
+                  />
+                  <a
+                    href={`tel:${settings.contactPhone.replace(/\s/g, "")}`}
+                    className="public-link"
+                  >
                     {settings.contactPhone}
                   </a>
                 </li>
               )}
               {settings.contactEmail && (
                 <li className="flex items-start gap-3 text-sm">
-                  <Mail className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" strokeWidth={1.4} />
-                  <a href={`mailto:${settings.contactEmail}`} className="text-slate-700 hover:text-slate-950">
+                  <Mail
+                    className="h-5 w-5 mt-0.5 shrink-0"
+                    style={{ color: "var(--public-text-soft)" }}
+                    strokeWidth={1.4}
+                  />
+                  <a href={`mailto:${settings.contactEmail}`} className="public-link">
                     {settings.contactEmail}
                   </a>
                 </li>
               )}
               {addressLine && (
                 <li className="flex items-start gap-3 text-sm">
-                  <MapPin className="h-5 w-5 text-slate-400 mt-0.5 shrink-0" strokeWidth={1.4} />
-                  <span className="text-slate-700">{addressLine}</span>
+                  <MapPin
+                    className="h-5 w-5 mt-0.5 shrink-0"
+                    style={{ color: "var(--public-text-soft)" }}
+                    strokeWidth={1.4}
+                  />
+                  <span className="public-link">{addressLine}</span>
                 </li>
               )}
             </ul>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl bg-stone-50 p-7 md:p-9">
+            <div className="public-card-soft">
               {success ? (
                 <div className="py-12 text-center">
-                  <p className="text-2xl mb-2" style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}>
+                  <p
+                    className="text-2xl mb-2"
+                    style={{
+                      fontFamily: "var(--public-font-heading)",
+                      fontWeight: 500,
+                      color: "var(--public-text-primary)",
+                    }}
+                  >
                     Vielen Dank!
                   </p>
-                  <p className="text-slate-600">
+                  <p style={{ color: "var(--public-text-body)" }}>
                     Ihre Anfrage ist eingegangen. Wir melden uns innerhalb von 24 Stunden bei Ihnen.
                   </p>
                 </div>
@@ -226,30 +237,30 @@ export function ContactFormModuleView(props: ContactFormModuleProps) {
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs uppercase tracking-wider text-slate-500">Vorname</Label>
+                      <Label className="public-label-mini">Vorname</Label>
                       <Input className="mt-1.5 bg-white" {...register("firstName")} />
                       {errors.firstName && <p className="text-xs text-destructive mt-1">{errors.firstName.message}</p>}
                     </div>
                     <div>
-                      <Label className="text-xs uppercase tracking-wider text-slate-500">Nachname</Label>
+                      <Label className="public-label-mini">Nachname</Label>
                       <Input className="mt-1.5 bg-white" {...register("lastName")} />
                       {errors.lastName && <p className="text-xs text-destructive mt-1">{errors.lastName.message}</p>}
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs uppercase tracking-wider text-slate-500">E-Mail</Label>
+                      <Label className="public-label-mini">E-Mail</Label>
                       <Input type="email" className="mt-1.5 bg-white" {...register("email")} />
                       {errors.email && <p className="text-xs text-destructive mt-1">{errors.email.message}</p>}
                     </div>
                     <div>
-                      <Label className="text-xs uppercase tracking-wider text-slate-500">Telefon</Label>
+                      <Label className="public-label-mini">Telefon</Label>
                       <Input className="mt-1.5 bg-white" {...register("phone")} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col">
-                      <Label className="text-xs uppercase tracking-wider text-slate-500 mb-1.5">Anreise</Label>
+                      <Label className="public-label-mini mb-1.5">Anreise</Label>
                       <Popover>
                         <PopoverTrigger
                           type="button"
@@ -282,7 +293,7 @@ export function ContactFormModuleView(props: ContactFormModuleProps) {
                       {errors.checkIn && <p className="text-xs text-destructive mt-1">{errors.checkIn.message}</p>}
                     </div>
                     <div className="flex flex-col">
-                      <Label className="text-xs uppercase tracking-wider text-slate-500 mb-1.5">Abreise</Label>
+                      <Label className="public-label-mini mb-1.5">Abreise</Label>
                       <Popover>
                         <PopoverTrigger
                           type="button"
@@ -316,18 +327,18 @@ export function ContactFormModuleView(props: ContactFormModuleProps) {
                     </div>
                   </div>
                   <div>
-                    <Label className="text-xs uppercase tracking-wider text-slate-500">Anzahl Gäste</Label>
+                    <Label className="public-label-mini">Anzahl Gäste</Label>
                     <Input type="number" min={1} className="mt-1.5 bg-white" {...register("guests")} />
                   </div>
                   <div>
-                    <Label className="text-xs uppercase tracking-wider text-slate-500">Nachricht (optional)</Label>
+                    <Label className="public-label-mini">Nachricht (optional)</Label>
                     <Textarea rows={4} className="mt-1.5 bg-white" {...register("message")} />
                   </div>
                   {error && <p className="text-sm text-destructive">{error}</p>}
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center rounded-full bg-slate-900 text-white px-6 py-3.5 text-sm font-medium tracking-wide hover:bg-slate-800 transition-colors disabled:opacity-50"
+                    className="public-cta public-cta--primary public-cta--lg public-cta--block"
                   >
                     {isSubmitting ? "Wird gesendet..." : "Anfrage senden"}
                   </button>

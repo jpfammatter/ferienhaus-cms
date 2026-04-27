@@ -35,21 +35,14 @@ export function PublicHeaderClient({ locale, logoText, ctaLabel, ctaLink, navIte
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`
   const transparent = isHome && !scrolled
 
+  const variant = transparent ? "transparent" : "solid"
+
   return (
-    <header
-      className={`fixed top-0 z-50 w-full transition-all duration-300 ${
-        transparent
-          ? "bg-transparent"
-          : "bg-white/85 backdrop-blur-md border-b border-black/5"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
+    <header className={`public-header public-header--${variant}`}>
+      <div className="public-header-bar">
         <Link href={`/${locale}`} className="group flex items-center">
           <span
-            className={`text-xl md:text-2xl tracking-tight transition-colors ${
-              transparent ? "text-white" : "text-slate-900"
-            }`}
-            style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
+            className={`public-brand-mark public-brand-mark--${variant} text-xl md:text-2xl`}
           >
             {logoText}
           </span>
@@ -60,11 +53,7 @@ export function PublicHeaderClient({ locale, logoText, ctaLabel, ctaLink, navIte
             <a
               key={item.href}
               href={item.href}
-              className={`text-sm tracking-wide transition-colors ${
-                transparent
-                  ? "text-white/90 hover:text-white"
-                  : "text-slate-700 hover:text-slate-950"
-              }`}
+              className={`public-nav-link public-nav-link--${variant}`}
             >
               {item.label}
             </a>
@@ -73,11 +62,8 @@ export function PublicHeaderClient({ locale, logoText, ctaLabel, ctaLink, navIte
 
         <a
           href={ctaLink}
-          className={`inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition-all ${
-            transparent
-              ? "bg-white text-slate-900 hover:bg-white/90"
-              : "bg-slate-900 text-white hover:bg-slate-800"
-          }`}
+          className={`public-cta ${transparent ? "public-cta--light" : "public-cta--primary"}`}
+          style={{ padding: "0.625rem 1.25rem" }}
         >
           {ctaLabel}
         </a>

@@ -42,46 +42,29 @@ export function HeroModuleView(props: HeroModuleProps) {
 
   return (
     <section
-      className="relative w-full min-h-[88vh] flex items-end overflow-hidden"
+      className="public-hero"
       style={{
         backgroundImage: `url(${backgroundImage})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/70" />
+      <div className="public-hero-overlay" />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 md:px-10 pb-20 md:pb-28 text-white">
-        {eyebrow && (
-          <p className="mb-5 text-[11px] md:text-xs tracking-[0.25em] uppercase text-white/80">
-            {eyebrow}
-          </p>
-        )}
-        <h1
-          className="text-5xl md:text-7xl lg:text-8xl tracking-tight leading-[1.05] mb-6 max-w-4xl"
-          style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-        >
+      <div className="public-hero-content">
+        {eyebrow && <p className="public-hero-eyebrow mb-5">{eyebrow}</p>}
+        <h1 className="public-heading public-heading--hero mb-6" style={{ color: "inherit" }}>
           {title}
         </h1>
-        {subtitle && (
-          <p className="text-lg md:text-xl text-white/90 max-w-xl mb-10 leading-relaxed">
-            {subtitle}
-          </p>
-        )}
+        {subtitle && <p className="public-hero-subtitle mb-10">{subtitle}</p>}
         <div className="flex flex-wrap gap-3">
           {primaryCtaText && (
-            <a
-              href={primaryCtaLink}
-              className="inline-flex items-center justify-center rounded-full bg-white text-slate-900 px-7 py-3.5 text-sm font-medium tracking-wide hover:bg-white/90 transition-all"
-            >
+            <a href={primaryCtaLink} className="public-cta public-cta--lg public-cta--light">
               {primaryCtaText}
             </a>
           )}
           {secondaryCtaText && (
-            <a
-              href={secondaryCtaLink}
-              className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/5 backdrop-blur-sm text-white px-7 py-3.5 text-sm font-medium tracking-wide hover:bg-white/15 transition-all"
-            >
+            <a href={secondaryCtaLink} className="public-cta public-cta--lg public-cta--ghost">
               {secondaryCtaText}
             </a>
           )}

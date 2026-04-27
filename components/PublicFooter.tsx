@@ -11,37 +11,27 @@ export async function PublicFooter() {
   const copyright = s.footerCopyright || `© ${currentYear} ${brand}.`
 
   return (
-    <footer className="w-full bg-stone-50 border-t border-stone-200/70 pt-20 pb-10">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <footer className="public-footer">
+      <div className="public-container">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
           <div className="md:col-span-5">
-            <h3
-              className="text-2xl text-slate-900 mb-4"
-              style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-            >
-              {brand}
-            </h3>
+            <h3 className="public-footer-headline">{brand}</h3>
             {description && (
-              <p className="text-sm text-slate-500 leading-relaxed max-w-sm whitespace-pre-line">
+              <p className="public-body--small max-w-sm whitespace-pre-line">
                 {description}
               </p>
             )}
           </div>
 
           <div className="md:col-span-3">
-            <h4 className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-5">
-              Entdecken
-            </h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#erlebnis" className="text-slate-700 hover:text-slate-950 transition-colors">Über das Chalet</a></li>
-              <li><a href="#galerie" className="text-slate-700 hover:text-slate-950 transition-colors">Galerie</a></li>
-              <li><a href="#komfort" className="text-slate-700 hover:text-slate-950 transition-colors">Komfort</a></li>
-              <li><a href="#bewertungen" className="text-slate-700 hover:text-slate-950 transition-colors">Bewertungen</a></li>
+            <h4 className="public-footer-section-label">Entdecken</h4>
+            <ul className="space-y-3">
+              <li><a href="#erlebnis" className="public-link public-body--small">Über das Chalet</a></li>
+              <li><a href="#galerie" className="public-link public-body--small">Galerie</a></li>
+              <li><a href="#komfort" className="public-link public-body--small">Komfort</a></li>
+              <li><a href="#bewertungen" className="public-link public-body--small">Bewertungen</a></li>
               <li>
-                <a
-                  href={s.headerCtaLink || "#buchung"}
-                  className="text-slate-700 hover:text-slate-950 transition-colors"
-                >
+                <a href={s.headerCtaLink || "#buchung"} className="public-link public-body--small">
                   {s.headerCtaLabel || "Buchen"}
                 </a>
               </li>
@@ -49,18 +39,16 @@ export async function PublicFooter() {
           </div>
 
           <div className="md:col-span-4">
-            <h4 className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-5">
-              Kontakt
-            </h4>
-            <ul className="space-y-3 text-sm">
+            <h4 className="public-footer-section-label">Kontakt</h4>
+            <ul className="space-y-3">
               {addressLine && (
-                <li className="text-slate-700">{addressLine}</li>
+                <li className="public-link public-body--small">{addressLine}</li>
               )}
               {s.contactPhone && (
                 <li>
                   <a
                     href={`tel:${s.contactPhone.replace(/\s/g, "")}`}
-                    className="text-slate-700 hover:text-slate-950 transition-colors"
+                    className="public-link public-body--small"
                   >
                     {s.contactPhone}
                   </a>
@@ -70,7 +58,7 @@ export async function PublicFooter() {
                 <li>
                   <a
                     href={`mailto:${s.contactEmail}`}
-                    className="text-slate-700 hover:text-slate-950 transition-colors"
+                    className="public-link public-body--small"
                   >
                     {s.contactEmail}
                   </a>
@@ -80,10 +68,10 @@ export async function PublicFooter() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-stone-200 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs tracking-wide text-slate-500">{copyright}</p>
+        <div className="public-footer-bar flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="public-meta--xs" style={{ letterSpacing: "0.025em" }}>{copyright}</p>
           <div className="flex gap-6">
-            <a href="/admin/login" className="text-xs text-slate-400 hover:text-slate-700 transition-colors">
+            <a href="/admin/login" className="public-link-soft public-meta--xs">
               Admin
             </a>
           </div>

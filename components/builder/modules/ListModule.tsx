@@ -94,8 +94,12 @@ export function ListModuleView(props: ListModuleProps) {
       {items.map((item, i) => {
         const Icon = item.icon ? ICON_MAP[item.icon] : Check
         return (
-          <li key={i} className="flex items-start gap-3 text-slate-700">
-            <span className="mt-0.5 text-slate-400">
+          <li
+            key={i}
+            className="flex items-start gap-3"
+            style={{ color: "var(--public-text-body)" }}
+          >
+            <span className="mt-0.5" style={{ color: "var(--public-text-soft)" }}>
               {item.legacyIcon && !item.icon ? (
                 <span className="text-lg">{item.legacyIcon}</span>
               ) : (
@@ -111,40 +115,26 @@ export function ListModuleView(props: ListModuleProps) {
 
   if (layout === "compact") {
     return (
-      <section id={anchorId} className="w-full py-12 bg-white">
-        <div className="max-w-3xl mx-auto px-6 md:px-10">{renderItems}</div>
+      <section id={anchorId} className="public-section public-section--compact public-section--white">
+        <div className="public-container public-container--narrow">{renderItems}</div>
       </section>
     )
   }
 
   return (
-    <section id={anchorId} className="w-full py-20 md:py-28 bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section id={anchorId} className="public-section public-section--white">
+      <div className="public-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-5">
-            {eyebrow && (
-              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-4">
-                {eyebrow}
-              </p>
-            )}
+            {eyebrow && <p className="public-eyebrow mb-4">{eyebrow}</p>}
             {heading && (
-              <h2
-                className="text-3xl md:text-5xl text-slate-900 tracking-tight leading-[1.15] mb-6"
-                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-              >
-                {heading}
-              </h2>
+              <h2 className="public-heading public-heading--section mb-6">{heading}</h2>
             )}
             {body && (
-              <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-8 whitespace-pre-line">
-                {body}
-              </p>
+              <p className="public-body mb-8 whitespace-pre-line">{body}</p>
             )}
             {ctaText && (
-              <a
-                href={ctaLink}
-                className="inline-flex items-center justify-center rounded-full bg-slate-900 text-white px-6 py-3 text-sm font-medium tracking-wide hover:bg-slate-800 transition-colors"
-              >
+              <a href={ctaLink} className="public-cta public-cta--primary">
                 {ctaText}
               </a>
             )}

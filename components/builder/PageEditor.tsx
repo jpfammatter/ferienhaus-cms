@@ -1,5 +1,6 @@
 "use client"
 
+import "@/app/public.css"
 import { useState, useCallback, useEffect } from "react"
 import { Editor, Frame, Element, useEditor } from "@craftjs/core"
 import { Button } from "@/components/ui/button"

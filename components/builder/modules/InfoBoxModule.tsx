@@ -67,22 +67,13 @@ export function InfoBoxModuleView({
   columns = 4,
 }: InfoBoxModuleProps) {
   return (
-    <section className="w-full py-20 md:py-24 bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section className="public-section public-section--feature public-section--white">
+      <div className="public-container">
         {(eyebrow || heading) && (
           <div className="mb-12 text-center">
-            {eyebrow && (
-              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-3">
-                {eyebrow}
-              </p>
-            )}
+            {eyebrow && <p className="public-eyebrow mb-3">{eyebrow}</p>}
             {heading && (
-              <h2
-                className="text-3xl md:text-4xl text-slate-900"
-                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-              >
-                {heading}
-              </h2>
+              <h2 className="public-heading public-heading--feature">{heading}</h2>
             )}
           </div>
         )}
@@ -91,13 +82,22 @@ export function InfoBoxModuleView({
             const Icon = ICON_MAP[item.icon] ?? Mountain
             return (
               <div key={i} className="flex flex-col items-center text-center">
-                <div className="mb-5 flex h-12 w-12 items-center justify-center text-slate-700">
+                <div
+                  className="mb-5 flex h-12 w-12 items-center justify-center"
+                  style={{ color: "var(--public-text-secondary)" }}
+                >
                   <Icon strokeWidth={1.4} className="h-9 w-9" />
                 </div>
-                <h3 className="font-medium text-base text-slate-900 mb-2 tracking-wide">
+                <h3
+                  className="font-medium text-base mb-2 tracking-wide"
+                  style={{ color: "var(--public-text-primary)" }}
+                >
                   {item.title}
                 </h3>
-                <p className="text-sm text-slate-500 leading-relaxed max-w-[18rem]">
+                <p
+                  className="text-sm leading-relaxed max-w-[18rem]"
+                  style={{ color: "var(--public-text-muted)" }}
+                >
                   {item.text}
                 </p>
               </div>

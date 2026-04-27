@@ -51,45 +51,31 @@ export function SectionModuleView(props: SectionModuleProps) {
     anchorId,
   } = { ...DEFAULTS, ...props }
 
-  const bg = background === "stone" ? "bg-stone-50" : "bg-white"
+  const bg = background === "stone" ? "public-section--soft" : "public-section--white"
 
   return (
-    <section id={anchorId || undefined} className={`w-full py-20 md:py-28 ${bg}`}>
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section id={anchorId || undefined} className={`public-section ${bg}`}>
+      <div className="public-container">
         <div
           className={`grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center ${
             imageSide === "left" ? "md:[&>*:first-child]:order-2" : ""
           }`}
         >
           <div>
-            {eyebrow && (
-              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-4">
-                {eyebrow}
-              </p>
-            )}
+            {eyebrow && <p className="public-eyebrow mb-4">{eyebrow}</p>}
             {heading && (
-              <h2
-                className="text-3xl md:text-5xl tracking-tight leading-[1.15] text-slate-900 mb-6"
-                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-              >
-                {heading}
-              </h2>
+              <h2 className="public-heading public-heading--section mb-6">{heading}</h2>
             )}
             {body && (
-              <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-8 whitespace-pre-line">
-                {body}
-              </p>
+              <p className="public-body mb-8 whitespace-pre-line">{body}</p>
             )}
             {ctaText && (
-              <a
-                href={ctaLink}
-                className="inline-flex items-center justify-center rounded-full bg-slate-900 text-white px-6 py-3 text-sm font-medium tracking-wide hover:bg-slate-800 transition-colors"
-              >
+              <a href={ctaLink} className="public-cta public-cta--primary">
                 {ctaText}
               </a>
             )}
           </div>
-          <div className="relative aspect-[4/5] md:aspect-[5/6] overflow-hidden rounded-2xl">
+          <div className="relative aspect-[4/5] md:aspect-[5/6] public-image-frame">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={image} alt={heading ?? ""} className="w-full h-full object-cover" />
           </div>

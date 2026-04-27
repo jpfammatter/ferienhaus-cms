@@ -42,38 +42,25 @@ export function MapsModuleView(props: MapsModuleProps) {
     : `https://www.google.com/maps?q=${encodedAddress}&output=embed`
 
   return (
-    <section id={anchorId} className="w-full py-20 md:py-28 bg-stone-50">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section id={anchorId} className="public-section public-section--soft">
+      <div className="public-container">
         <div
           className={`grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center ${
             imageSide === "left" ? "lg:[&>*:first-child]:order-2" : ""
           }`}
         >
           <div>
-            {eyebrow && (
-              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-4">
-                {eyebrow}
-              </p>
-            )}
+            {eyebrow && <p className="public-eyebrow mb-4">{eyebrow}</p>}
             {heading && (
-              <h2
-                className="text-3xl md:text-5xl text-slate-900 tracking-tight leading-[1.15] mb-6"
-                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-              >
-                {heading}
-              </h2>
+              <h2 className="public-heading public-heading--section mb-6">{heading}</h2>
             )}
             {body && (
-              <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-6 whitespace-pre-line">
-                {body}
-              </p>
+              <p className="public-body mb-6 whitespace-pre-line">{body}</p>
             )}
-            {address && (
-              <p className="text-sm text-slate-500">{address}</p>
-            )}
+            {address && <p className="public-meta">{address}</p>}
           </div>
 
-          <div className="relative aspect-[5/4] overflow-hidden rounded-2xl ring-1 ring-stone-200">
+          <div className="relative aspect-[5/4] public-image-frame public-image-frame--ring">
             <iframe
               src={src}
               loading="lazy"

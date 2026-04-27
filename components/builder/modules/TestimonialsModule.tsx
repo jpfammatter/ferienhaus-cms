@@ -55,21 +55,12 @@ export function TestimonialsModuleView({
   anchorId = "bewertungen",
 }: TestimonialsModuleProps) {
   return (
-    <section id={anchorId} className="w-full py-20 md:py-28 bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section id={anchorId} className="public-section public-section--white">
+      <div className="public-container">
         <div className="mb-14 text-center">
-          {eyebrow && (
-            <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-3">
-              {eyebrow}
-            </p>
-          )}
+          {eyebrow && <p className="public-eyebrow mb-3">{eyebrow}</p>}
           {heading && (
-            <h2
-              className="text-3xl md:text-5xl text-slate-900 tracking-tight"
-              style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-            >
-              {heading}
-            </h2>
+            <h2 className="public-heading public-heading--section">{heading}</h2>
           )}
         </div>
 
@@ -77,20 +68,37 @@ export function TestimonialsModuleView({
           {items.map((t, i) => (
             <figure
               key={i}
-              className="rounded-2xl bg-stone-50 p-7 flex flex-col h-full"
+              className="public-card-soft flex flex-col h-full"
+              style={{ padding: "1.75rem" }}
             >
-              <div className="flex gap-0.5 text-amber-500 mb-4">
+              <div className="flex gap-0.5 mb-4">
                 {Array.from({ length: t.rating ?? 5 }).map((_, k) => (
-                  <Star key={k} className="h-4 w-4 fill-current" />
+                  <Star key={k} className="public-rating-star h-4 w-4" />
                 ))}
               </div>
-              <blockquote className="text-slate-700 leading-relaxed text-[15px] mb-6 flex-1">
+              <blockquote
+                className="leading-relaxed text-[15px] mb-6 flex-1"
+                style={{ color: "var(--public-text-body)" }}
+              >
                 „{t.quote}"
               </blockquote>
-              <figcaption className="border-t border-slate-200 pt-4">
-                <p className="font-medium text-sm text-slate-900">{t.author}</p>
+              <figcaption
+                className="pt-4"
+                style={{ borderTop: "1px solid var(--public-border-slate)" }}
+              >
+                <p
+                  className="font-medium text-sm"
+                  style={{ color: "var(--public-text-primary)" }}
+                >
+                  {t.author}
+                </p>
                 {t.meta && (
-                  <p className="text-xs text-slate-500 mt-0.5">{t.meta}</p>
+                  <p
+                    className="text-xs mt-0.5"
+                    style={{ color: "var(--public-text-muted)" }}
+                  >
+                    {t.meta}
+                  </p>
                 )}
               </figcaption>
             </figure>

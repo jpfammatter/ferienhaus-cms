@@ -49,22 +49,13 @@ export function SliderModuleView(props: SliderModuleProps) {
   const filtered = active === "Alle" ? items : items.filter((i) => i.category === active)
 
   return (
-    <section id={anchorId || "galerie"} className="w-full py-20 md:py-28 bg-stone-50">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section id={anchorId || "galerie"} className="public-section public-section--soft">
+      <div className="public-container">
         <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
-            {eyebrow && (
-              <p className="text-[11px] tracking-[0.25em] uppercase text-slate-500 mb-3">
-                {eyebrow}
-              </p>
-            )}
+            {eyebrow && <p className="public-eyebrow mb-3">{eyebrow}</p>}
             {heading && (
-              <h2
-                className="text-3xl md:text-5xl text-slate-900 tracking-tight"
-                style={{ fontFamily: "var(--font-serif), Georgia, serif", fontWeight: 500 }}
-              >
-                {heading}
-              </h2>
+              <h2 className="public-heading public-heading--section">{heading}</h2>
             )}
           </div>
           {categories.length > 1 && (
@@ -73,11 +64,7 @@ export function SliderModuleView(props: SliderModuleProps) {
                 <button
                   key={cat}
                   onClick={() => setActive(cat)}
-                  className={`rounded-full px-4 py-1.5 text-xs tracking-wide border transition-colors ${
-                    active === cat
-                      ? "bg-slate-900 text-white border-slate-900"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
-                  }`}
+                  className={`public-pill ${active === cat ? "public-pill--active" : "public-pill--inactive"}`}
                 >
                   {cat}
                 </button>
@@ -91,7 +78,8 @@ export function SliderModuleView(props: SliderModuleProps) {
             <button
               key={`${item.url}-${i}`}
               onClick={() => setLightbox(items.indexOf(item))}
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200"
+              className="group relative aspect-[4/3] public-image-frame public-image-frame--rounded-lg"
+              style={{ backgroundColor: "var(--public-border)" }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
