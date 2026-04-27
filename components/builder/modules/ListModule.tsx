@@ -92,7 +92,7 @@ export function ListModuleView(props: ListModuleProps) {
   const renderItems = (
     <ul className={`grid gap-x-8 gap-y-4 ${columns === 2 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
       {items.map((item, i) => {
-        const Icon = item.icon ? ICON_MAP[item.icon] : Check
+        const Icon = (item.icon && ICON_MAP[item.icon]) ?? Check
         return (
           <li
             key={i}
