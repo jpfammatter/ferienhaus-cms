@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getSettings } from "@/lib/settings"
@@ -15,8 +16,9 @@ async function handle(req: NextRequest) {
   const secret = process.env.CRON_SECRET
   if (!secret) return NextResponse.json({ error: "CRON_SECRET nicht konfiguriert" }, { status: 500 })
 
-  const auth = req.headers.get("authorization")
-  if (auth !== `Bearer ${secret}`) {
+  const digest = (s: string) => createHash("sha256").update(s).digest()
+  const auth = req.headers.get("authorization") ?? ""
+  if (!timingSafeEqual(digest(auth), digest(`Bearer ${secret}`))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 

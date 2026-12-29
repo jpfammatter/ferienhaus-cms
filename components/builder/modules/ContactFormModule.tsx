@@ -45,7 +45,6 @@ interface ContactFormModuleProps {
   eyebrow?: string
   heading?: string
   body?: string
-  pricePerNight?: number
   anchorId?: string
 }
 
@@ -53,7 +52,6 @@ const DEFAULTS: Required<ContactFormModuleProps> = {
   eyebrow: "ANFRAGE",
   heading: "Jetzt unverbindlich anfragen",
   body: "Erzählen Sie uns von Ihrem Wunschaufenthalt — wir melden uns innerhalb von 24 Stunden mit einem persönlichen Angebot bei Ihnen.",
-  pricePerNight: 150,
   anchorId: "buchung",
 }
 
@@ -68,7 +66,7 @@ type Settings = {
 }
 
 export function ContactFormModuleView(props: ContactFormModuleProps) {
-  const { eyebrow, heading, body, pricePerNight, anchorId } = { ...DEFAULTS, ...props }
+  const { eyebrow, heading, body, anchorId } = { ...DEFAULTS, ...props }
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
   const [unavailableDates, setUnavailableDates] = useState<{ checkIn: Date; checkOut: Date }[]>([])
@@ -138,13 +136,10 @@ export function ContactFormModuleView(props: ContactFormModuleProps) {
     })
     if (ruleError) { setError(ruleError); return }
 
-    const nights = Math.max(0, Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24)))
-    const totalPrice = nights * pricePerNight
-
     const res = await fetch("/api/bookings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...typed, totalPrice }),
+      body: JSON.stringify(typed),
     })
 
     if (res.ok) {
@@ -377,14 +372,6 @@ function ContactFormSettings() {
       <div>
         <Label>Text</Label>
         <Textarea rows={4} value={props.body ?? ""} onChange={(e) => setProp((p: ContactFormModuleProps) => (p.body = e.target.value))} />
-      </div>
-      <div>
-        <Label>Preis pro Nacht (für Berechnung)</Label>
-        <Input
-          type="number"
-          value={props.pricePerNight ?? 150}
-          onChange={(e) => setProp((p: ContactFormModuleProps) => (p.pricePerNight = Number(e.target.value)))}
-        />
       </div>
       <div>
         <Label>Anker-ID</Label>

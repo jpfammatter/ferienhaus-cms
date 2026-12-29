@@ -4,6 +4,7 @@ import path from "node:path"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { uploadDir } from "@/lib/uploads"
 
 export async function DELETE(
   _req: NextRequest,
@@ -18,7 +19,7 @@ export async function DELETE(
 
   await prisma.mediaAsset.delete({ where: { id } })
   try {
-    const filePath = path.join(process.cwd(), "public", asset.url.replace(/^\//, ""))
+    const filePath = path.join(uploadDir(), path.basename(asset.url))
     await unlink(filePath)
   } catch {
     // Datei evtl. schon weg — Datensatz ist gelöscht, das genügt

@@ -16,6 +16,9 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const { locale, content } = await req.json()
+  if (locale !== "de" && locale !== "en") {
+    return NextResponse.json({ error: "Ungültige Sprache" }, { status: 400 })
+  }
 
   const result = await prisma.pageContent.upsert({
     where: { locale },

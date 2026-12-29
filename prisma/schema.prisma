@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 model User {
@@ -31,7 +31,7 @@ model Booking {
   guests       Int
   totalPrice   Float
   status       BookingStatus @default(PENDING)
-  message      String?
+  message      String?       @db.Text
   createdAt    DateTime      @default(now())
   platformId   String?
   platform     Platform?     @relation(fields: [platformId], references: [id])
@@ -69,7 +69,7 @@ model SyncLog {
   platform   Platform   @relation(fields: [platformId], references: [id], onDelete: Cascade)
   type       SyncType
   status     SyncStatus
-  message    String?
+  message    String?    @db.Text
   createdAt  DateTime   @default(now())
 
   @@index([platformId, createdAt])
@@ -78,10 +78,10 @@ model SyncLog {
 model ListingData {
   id          String   @id @default(cuid())
   locale      String   @unique
-  title       String
-  description String
+  title       String   @db.VarChar(255)
+  description String   @db.Text
   amenities   Json
-  houseRules  String?
+  houseRules  String?  @db.Text
   images      Json
   updatedAt   DateTime @updatedAt
 }
@@ -161,7 +161,7 @@ model Settings {
   headerLogoText    String      @default("")
   headerCtaLabel    String      @default("Buchen")
   headerCtaLink     String      @default("#buchung")
-  footerDescription String      @default("")
+  footerDescription String      @default("") @db.VarChar(2000)
   footerCopyright   String      @default("")
   channelsEnabled   Boolean     @default(false)
   updatedAt         DateTime    @updatedAt
@@ -169,7 +169,7 @@ model Settings {
 
 model MediaAsset {
   id        String   @id @default(cuid())
-  filename  String
+  filename  String   @db.VarChar(255)
   url       String
   mimeType  String
   size      Int

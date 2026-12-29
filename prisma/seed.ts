@@ -1,30 +1,38 @@
 import "dotenv/config"
 import { PrismaClient } from "@prisma/client"
-import { PrismaPg } from "@prisma/adapter-pg"
-import { Pool } from "pg"
+import { PrismaMariaDb } from "@prisma/adapter-mariadb"
 import bcrypt from "bcryptjs"
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL })
-const adapter = new PrismaPg(pool)
-const prisma = new PrismaClient({ adapter })
-
 async function main() {
-  const username = process.env.ADMIN_USERNAME ?? "admin"
-  const password = process.env.ADMIN_PASSWORD ?? "admin1234"
+  const url = process.env.DATABASE_URL
+  if (!url) throw new Error("DATABASE_URL ist nicht gesetzt.")
 
-  const hashed = await bcrypt.hash(password, 12)
+  const username = process.env.ADMIN_USERNAME || "admin"
+  const password = process.env.ADMIN_PASSWORD
+  if (!password || password.length < 12) {
+    throw new Error("ADMIN_PASSWORD muss gesetzt sein und mindestens 12 Zeichen haben.")
+  }
 
-  const user = await prisma.user.upsert({
-    where: { username },
-    update: {},
-    create: { username, password: hashed },
-  })
-
-  console.log(`✓ Admin-User erstellt: ${user.username}`)
-  console.log(`  Passwort: ${password}`)
-  console.log(`  WICHTIG: Passwort nach dem ersten Login ändern!`)
+  const prisma = new PrismaClient({ adapter: new PrismaMariaDb(url) })
+  try {
+    const existing = await prisma.user.findUnique({ where: { username } })
+    if (existing && process.env.ADMIN_RESET !== "1") {
+      console.log(`Admin-User ${username} existiert bereits, Passwort unverändert (ADMIN_RESET=1 setzt es neu).`)
+      return
+    }
+    const hashed = await bcrypt.hash(password, 12)
+    await prisma.user.upsert({
+      where: { username },
+      update: { password: hashed },
+      create: { username, password: hashed },
+    })
+    console.log(`✓ Admin-User gespeichert: ${username}`)
+  } finally {
+    await prisma.$disconnect()
+  }
 }
 
-main()
-  .catch(console.error)
-  .finally(() => prisma.$disconnect())
+main().catch((err) => {
+  console.error(err)
+  process.exitCode = 1
+})

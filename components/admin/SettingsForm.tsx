@@ -38,7 +38,8 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         toast.success("Einstellungen gespeichert")
         router.refresh()
       } else {
-        toast.error("Fehler beim Speichern")
+        const body = await res.json().catch(() => null)
+        toast.error(typeof body?.error === "string" ? body.error : "Fehler beim Speichern")
       }
     } finally {
       setSaving(false)

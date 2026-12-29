@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { z } from "zod"
+
+const patchSchema = z.object({ status: z.enum(["PENDING", "CONFIRMED", "CANCELLED", "CONFLICT"]) })
 
 export async function GET(
   _req: NextRequest,
@@ -28,7 +31,9 @@ export async function PATCH(
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const { id } = await params
-  const { status } = await req.json()
+  const parsed = patchSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Ungültiger Status" }, { status: 400 })
+  const { status } = parsed.data
 
   const bookingToConfirm = await prisma.booking.findUnique({ where: { id } })
   if (!bookingToConfirm) return NextResponse.json({ error: "Not found" }, { status: 404 })

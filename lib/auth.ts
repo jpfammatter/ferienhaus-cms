@@ -2,6 +2,9 @@ import { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 import { prisma } from "./prisma"
+import { clientIp, rateLimit } from "./rateLimit"
+
+const DUMMY_HASH = bcrypt.hashSync("dummy", 12)
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -11,17 +14,19 @@ export const authOptions: NextAuthOptions = {
         username: { label: "Benutzername", type: "text" },
         password: { label: "Passwort", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.username || !credentials?.password) return null
+
+        const ip = clientIp(req.headers?.["x-forwarded-for"])
+        if (!rateLimit(`login:${ip}`, 10, 15 * 60_000)) return null
 
         const user = await prisma.user.findUnique({
           where: { username: credentials.username },
         })
 
-        if (!user) return null
-
-        const passwordMatch = await bcrypt.compare(credentials.password, user.password)
-        if (!passwordMatch) return null
+        // Auch ohne Treffer vergleichen, damit die Antwortzeit keine Benutzernamen verrät
+        const passwordMatch = await bcrypt.compare(credentials.password, user?.password ?? DUMMY_HASH)
+        if (!user || !passwordMatch) return null
 
         return { id: user.id, name: user.username }
       },

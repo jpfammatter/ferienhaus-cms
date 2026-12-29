@@ -10,6 +10,10 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
 })
 
+// Inhalte kommen aus der Datenbank: Änderungen im Backoffice müssen sofort sichtbar sein,
+// und der Build darf keine Datenbank brauchen.
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: "Ferienhaus CMS",
   description: "Ferienhaus Buchung und Verwaltung",
