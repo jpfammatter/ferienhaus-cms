@@ -1,5 +1,5 @@
 import { config } from "dotenv"
-import { readFile } from "node:fs/promises"
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
 import { uploadDir } from "./lib/uploads"
@@ -7,7 +7,11 @@ import { uploadDir } from "./lib/uploads"
 config({ path: ".env.local" })
 config({ path: ".env" })
 
-// Setzt die deutsche Startseite samt Einstellungen zurück. Überschreibt Änderungen aus dem Editor.
+// Setzt die deutsche Startseite samt Einstellungen zurück. Überschreibt Änderungen aus dem Editor,
+// der bisherige Stand wird vorher nach data/backups gesichert.
+
+const SEED_DIR = path.join(process.cwd(), "seed", "uploads")
+const BACKUP_DIR = path.join(process.cwd(), "data", "backups")
 
 const IMAGES = {
   aussen: { file: "09c0588d-47db-49e9-83f4-c11a25c7ee07.webp", name: "Chalet aussen" },
@@ -149,7 +153,7 @@ async function main() {
   // Zuerst alle Bilder lesen, damit bei einer fehlenden Datei nichts geschrieben wird
   const assets = await Promise.all(
     Object.values(IMAGES).map(async ({ file, name }) => {
-      const data = await readFile(path.join(uploadDir(), file))
+      const data = await readFile(path.join(SEED_DIR, file))
       const { width, height } = await sharp(data).metadata()
       return { filename: `${name}.webp`, url: `/uploads/${file}`, mimeType: "image/webp", size: data.length, width, height }
     }),
@@ -157,6 +161,22 @@ async function main() {
 
   const { prisma } = await import("./lib/prisma")
   try {
+    const previous = {
+      pageContent: await prisma.pageContent.findUnique({ where: { locale: "de" } }),
+      settings: await prisma.settings.findUnique({ where: { id: "singleton" } }),
+    }
+    if (previous.pageContent || previous.settings) {
+      await mkdir(BACKUP_DIR, { recursive: true })
+      const file = path.join(BACKUP_DIR, `startseite-${new Date().toISOString().replace(/[:.]/g, "-")}.json`)
+      await writeFile(file, JSON.stringify(previous, null, 2), { mode: 0o600 })
+      console.log(`Bisheriger Stand gesichert: ${file}`)
+    }
+
+    await mkdir(uploadDir(), { recursive: true })
+    for (const { file } of Object.values(IMAGES)) {
+      await copyFile(path.join(SEED_DIR, file), path.join(uploadDir(), file))
+    }
+
     await prisma.pageContent.upsert({
       where: { locale: "de" },
       update: { content },

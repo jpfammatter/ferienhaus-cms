@@ -18,8 +18,8 @@ Dieser Fork nutzt MariaDB statt PostgreSQL und speichert Uploads auf der Festpla
 
 5. Nach dem ersten Build einmalig per SSH: `npm run db:deploy && npm run db:seed`.
    Danach `ADMIN_PASSWORD` aus `.env` entfernen.
-6. Startinhalt laden (optional, überschreibt die deutsche Seite): Bilder nach `data/uploads` bzw.
-   `UPLOAD_DIR` kopieren, dann `npx tsx populate.ts`.
+6. Startinhalt samt Bildern laden (optional, überschreibt die deutsche Seite und sichert den
+   bisherigen Stand nach `data/backups`): `npm run db:content`.
 7. SSL für die Domain aktivieren und die Site im Dashboard neu starten.
 
 Der Build braucht keine Datenbankverbindung, aber Internetzugang (Google Fonts).
