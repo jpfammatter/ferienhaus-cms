@@ -18,7 +18,7 @@ const DEFAULT_NAV: NavItem[] = [
   { href: "#erlebnis", label: "Erlebnis" },
   { href: "#komfort", label: "Komfort" },
   { href: "#galerie", label: "Galerie" },
-  { href: "#bewertungen", label: "Bewertungen" },
+  { href: "#lage", label: "Lage" },
 ]
 
 export function PublicHeaderClient({ locale, logoText, ctaLabel, ctaLink, navItems = DEFAULT_NAV }: Props) {

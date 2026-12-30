@@ -29,7 +29,7 @@ export async function PublicFooter() {
               <li><a href="#erlebnis" className="public-link public-body--small">Über das Chalet</a></li>
               <li><a href="#galerie" className="public-link public-body--small">Galerie</a></li>
               <li><a href="#komfort" className="public-link public-body--small">Komfort</a></li>
-              <li><a href="#bewertungen" className="public-link public-body--small">Bewertungen</a></li>
+              <li><a href="#lage" className="public-link public-body--small">Lage</a></li>
               <li>
                 <a href={s.headerCtaLink || "#buchung"} className="public-link public-body--small">
                   {s.headerCtaLabel || "Buchen"}
